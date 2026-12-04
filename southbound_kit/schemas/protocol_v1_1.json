@@ -1,0 +1,3188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:iuos:southbound:protocol:v1.1",
+  "title": "IUOS 南向接入协议 v1.1",
+  "description": "按 HTTP 路由选择请求和应答的 $defs。x-routes 数组依次为请求和应答。",
+  "x-routes": {
+    "POST /api/southbound/v1.1/register": [
+      "register",
+      "registered"
+    ],
+    "POST /api/southbound/v1.1/ingest/telemetry": [
+      "telemetry",
+      "telemetry_ack"
+    ],
+    "POST /api/southbound/v1.1/ingest/station-events": [
+      "station_event",
+      "event_ack"
+    ],
+    "POST /api/southbound/v1.1/ingest/domain-events": [
+      "domain_event",
+      "event_ack"
+    ],
+    "GET /api/adapter/v1.1/health": [
+      null,
+      "health"
+    ],
+    "GET /api/adapter/v1.1/snapshot": [
+      null,
+      "snapshot"
+    ],
+    "POST /api/adapter/v1.1/revisions": [
+      "revisions_request",
+      "revisions_response"
+    ],
+    "POST /api/adapter/v1.1/commits": [
+      "commit",
+      "receipt"
+    ],
+    "POST /api/adapter/v1.1/compensations": [
+      "compensation",
+      "compensated"
+    ],
+    "POST /api/adapter/v1.1/push-once": [
+      "push_once"
+    ],
+    "GET /api/adapter/v1.1/events": [
+      null,
+      "events_response"
+    ]
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/register"
+    },
+    {
+      "$ref": "#/$defs/registered"
+    },
+    {
+      "$ref": "#/$defs/telemetry"
+    },
+    {
+      "$ref": "#/$defs/telemetry_ack"
+    },
+    {
+      "$ref": "#/$defs/station_event"
+    },
+    {
+      "$ref": "#/$defs/event_ack"
+    },
+    {
+      "$ref": "#/$defs/domain_event"
+    },
+    {
+      "$ref": "#/$defs/health"
+    },
+    {
+      "$ref": "#/$defs/snapshot"
+    },
+    {
+      "$ref": "#/$defs/revisions_request"
+    },
+    {
+      "$ref": "#/$defs/revisions_response"
+    },
+    {
+      "$ref": "#/$defs/commit"
+    },
+    {
+      "$ref": "#/$defs/receipt"
+    },
+    {
+      "$ref": "#/$defs/compensation"
+    },
+    {
+      "$ref": "#/$defs/compensated"
+    },
+    {
+      "$ref": "#/$defs/push_once"
+    },
+    {
+      "$ref": "#/$defs/error"
+    },
+    {
+      "$ref": "#/$defs/recovery_conflict"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "uniqueItems": true
+    },
+    "seconds": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$"
+    },
+    "http_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://"
+    },
+    "register": {
+      "type": "object",
+      "required": [
+        "plant_namespace",
+        "adapter_name",
+        "callback_base_url",
+        "planning_model",
+        "plant_timezone",
+        "shift_start",
+        "capabilities",
+        "protocol_version",
+        "schema_version",
+        "environment_mode",
+        "declared_capabilities"
+      ],
+      "properties": {
+        "plant_namespace": {
+          "$ref": "#/$defs/id"
+        },
+        "adapter_name": {
+          "$ref": "#/$defs/id"
+        },
+        "callback_base_url": {
+          "$ref": "#/$defs/http_url"
+        },
+        "planning_model": {
+          "enum": [
+            "flow_sequence",
+            "discrete_job_shop",
+            "hybrid_plant"
+          ]
+        },
+        "plant_timezone": {
+          "$ref": "#/$defs/id"
+        },
+        "shift_start": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "capabilities": {
+          "$ref": "#/$defs/ids"
+        },
+        "protocol_version": {
+          "const": "1.1"
+        },
+        "schema_version": {
+          "const": "1.1"
+        },
+        "environment_mode": {
+          "enum": [
+            "validation",
+            "production"
+          ]
+        },
+        "declared_capabilities": {
+          "$ref": "#/$defs/capabilities"
+        }
+      }
+    },
+    "sample": {
+      "type": "object",
+      "required": [
+        "resource_id",
+        "observed_at",
+        "state",
+        "cycle_elapsed_s",
+        "metrics",
+        "alarm_code"
+      ],
+      "properties": {
+        "resource_id": {
+          "$ref": "#/$defs/id"
+        },
+        "observed_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "state": {
+          "enum": [
+            "idle",
+            "running",
+            "stopped",
+            "fault",
+            "unknown"
+          ]
+        },
+        "cycle_elapsed_s": {
+          "$ref": "#/$defs/seconds"
+        },
+        "metrics": {
+          "type": "object"
+        },
+        "alarm_code": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/id"
+        },
+        "evidence_kind": {
+          "enum": [
+            "confirmed",
+            "inferred",
+            "simulated"
+          ]
+        },
+        "poll_stale_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "mes_workload_state": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "telemetry": {
+      "type": "object",
+      "required": [
+        "plant_namespace",
+        "samples",
+        "protocol_version",
+        "schema_version",
+        "source_id",
+        "stream_id",
+        "sequence_no",
+        "occurred_at",
+        "event_id"
+      ],
+      "properties": {
+        "plant_namespace": {
+          "$ref": "#/$defs/id"
+        },
+        "samples": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sample"
+          },
+          "minItems": 1
+        },
+        "protocol_version": {
+          "const": "1.1"
+        },
+        "schema_version": {
+          "const": "1.1"
+        },
+        "source_id": {
+          "$ref": "#/$defs/id"
+        },
+        "stream_id": {
+          "$ref": "#/$defs/id"
+        },
+        "sequence_no": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "occurred_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "event_id": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "station_event": {
+      "type": "object",
+      "required": [
+        "plant_namespace",
+        "event_id",
+        "occurred_at",
+        "kind",
+        "order_id",
+        "operation_id",
+        "unit_id",
+        "completed_quantity",
+        "protocol_version",
+        "schema_version",
+        "source_id",
+        "stream_id",
+        "sequence_no"
+      ],
+      "properties": {
+        "plant_namespace": {
+          "$ref": "#/$defs/id"
+        },
+        "event_id": {
+          "$ref": "#/$defs/id"
+        },
+        "occurred_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "kind": {
+          "enum": [
+            "operation_start",
+            "operation_complete",
+            "buffer_enter",
+            "buffer_exit"
+          ]
+        },
+        "order_id": {
+          "$ref": "#/$defs/id"
+        },
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "unit_id": {
+          "$ref": "#/$defs/id"
+        },
+        "completed_quantity": {
+          "$ref": "#/$defs/seconds"
+        },
+        "resource_id": {
+          "$ref": "#/$defs/id"
+        },
+        "buffer_id": {
+          "$ref": "#/$defs/id"
+        },
+        "protocol_version": {
+          "const": "1.1"
+        },
+        "schema_version": {
+          "const": "1.1"
+        },
+        "source_id": {
+          "$ref": "#/$defs/id"
+        },
+        "stream_id": {
+          "$ref": "#/$defs/id"
+        },
+        "sequence_no": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "operation_instance_id": {
+          "$ref": "#/$defs/id"
+        },
+        "visit_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "route_version": {
+          "type": "string"
+        },
+        "slot_id": {
+          "$ref": "#/$defs/id"
+        },
+        "batch_id": {
+          "$ref": "#/$defs/id"
+        },
+        "segment_id": {
+          "$ref": "#/$defs/id"
+        },
+        "source_event_id": {
+          "$ref": "#/$defs/id"
+        },
+        "evidence_kind": {
+          "enum": [
+            "confirmed",
+            "logical_projection"
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "operation_start",
+              "operation_complete"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "resource_id"
+        ],
+        "not": {
+          "required": [
+            "buffer_id"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "buffer_id"
+        ],
+        "not": {
+          "required": [
+            "resource_id"
+          ]
+        }
+      }
+    },
+    "domain_event": {
+      "type": "object",
+      "required": [
+        "plant_namespace",
+        "event_id",
+        "occurred_at",
+        "domain",
+        "entity_ids",
+        "summary",
+        "protocol_version",
+        "schema_version",
+        "source_id",
+        "stream_id",
+        "sequence_no"
+      ],
+      "properties": {
+        "plant_namespace": {
+          "$ref": "#/$defs/id"
+        },
+        "event_id": {
+          "$ref": "#/$defs/id"
+        },
+        "occurred_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "domain": {
+          "enum": [
+            "order",
+            "process",
+            "inventory",
+            "schedule",
+            "execution",
+            "telemetry",
+            "control"
+          ]
+        },
+        "entity_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "summary": {
+          "$ref": "#/$defs/id"
+        },
+        "protocol_version": {
+          "const": "1.1"
+        },
+        "schema_version": {
+          "const": "1.1"
+        },
+        "source_id": {
+          "$ref": "#/$defs/id"
+        },
+        "stream_id": {
+          "$ref": "#/$defs/id"
+        },
+        "sequence_no": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "required": [
+        "ready"
+      ],
+      "properties": {
+        "ready": {
+          "type": "boolean"
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/id"
+        },
+        "data_origin": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "health": {
+      "type": "object",
+      "required": [
+        "plant_namespace",
+        "domains",
+        "protocol_version",
+        "schema_version",
+        "environment_mode",
+        "declared_capabilities",
+        "target_capabilities",
+        "planning_models"
+      ],
+      "properties": {
+        "plant_namespace": {
+          "$ref": "#/$defs/id"
+        },
+        "domains": {
+          "type": "object",
+          "required": [
+            "order",
+            "process",
+            "inventory",
+            "schedule",
+            "execution",
+            "telemetry",
+            "control"
+          ],
+          "properties": {
+            "order": {
+              "$ref": "#/$defs/status"
+            },
+            "process": {
+              "$ref": "#/$defs/status"
+            },
+            "inventory": {
+              "$ref": "#/$defs/status"
+            },
+            "schedule": {
+              "$ref": "#/$defs/status"
+            },
+            "execution": {
+              "$ref": "#/$defs/status"
+            },
+            "telemetry": {
+              "$ref": "#/$defs/status"
+            },
+            "control": {
+              "$ref": "#/$defs/status"
+            }
+          }
+        },
+        "protocol_version": {
+          "const": "1.1"
+        },
+        "schema_version": {
+          "const": "1.1"
+        },
+        "environment_mode": {
+          "enum": [
+            "validation",
+            "production"
+          ]
+        },
+        "declared_capabilities": {
+          "$ref": "#/$defs/capabilities"
+        },
+        "data_origin": {
+          "$ref": "#/$defs/id"
+        },
+        "target_capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/target_capability"
+          },
+          "minItems": 0
+        },
+        "planning_models": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "flow_sequence",
+              "discrete_job_shop",
+              "hybrid_plant"
+            ]
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "source_id": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "plant": {
+      "type": "object",
+      "required": [
+        "plant_namespace",
+        "plant_timezone",
+        "shift_start",
+        "horizon_s",
+        "planning_model"
+      ],
+      "properties": {
+        "plant_namespace": {
+          "$ref": "#/$defs/id"
+        },
+        "plant_timezone": {
+          "$ref": "#/$defs/id"
+        },
+        "shift_start": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "horizon_s": {
+          "$ref": "#/$defs/seconds"
+        },
+        "planning_model": {
+          "enum": [
+            "flow_sequence",
+            "discrete_job_shop",
+            "hybrid_plant"
+          ]
+        },
+        "requires_warehouse_lock": {
+          "type": "boolean"
+        },
+        "capacity_semantics": {
+          "enum": [
+            "concurrent_v2",
+            "legacy_v1_flow_quota"
+          ]
+        },
+        "wall_clock_bound": {
+          "type": "boolean"
+        }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "required": [
+        "zone",
+        "stage_order",
+        "lane_index",
+        "upstream_ids",
+        "downstream_ids"
+      ],
+      "properties": {
+        "zone": {
+          "$ref": "#/$defs/id"
+        },
+        "stage_order": {
+          "$ref": "#/$defs/seconds"
+        },
+        "lane_index": {
+          "$ref": "#/$defs/seconds"
+        },
+        "upstream_ids": {
+          "$ref": "#/$defs/ids"
+        },
+        "downstream_ids": {
+          "$ref": "#/$defs/ids"
+        }
+      }
+    },
+    "resource": {
+      "type": "object",
+      "required": [
+        "resource_id",
+        "role",
+        "layout"
+      ],
+      "properties": {
+        "resource_id": {
+          "$ref": "#/$defs/id"
+        },
+        "role": {
+          "$ref": "#/$defs/id"
+        },
+        "layout": {
+          "$ref": "#/$defs/layout"
+        },
+        "dimension": {
+          "enum": [
+            "equipment",
+            "human",
+            "material",
+            "energy",
+            "time",
+            "space"
+          ]
+        },
+        "capabilities": {
+          "$ref": "#/$defs/ids"
+        },
+        "groups": {
+          "$ref": "#/$defs/ids"
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        },
+        "state": {
+          "$ref": "#/$defs/id"
+        },
+        "shift_quota": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "default": null
+        },
+        "metrics": {
+          "type": "object"
+        },
+        "telemetry_required": {
+          "type": "boolean"
+        },
+        "unavailable_windows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "initial_setup": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max_run": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "buffer": {
+      "type": "object",
+      "required": [
+        "buffer_id",
+        "upstream_ids",
+        "downstream_ids",
+        "capacity",
+        "min_lag_s",
+        "initial_occupancy",
+        "occupants",
+        "kind",
+        "lanes",
+        "resequence_policy"
+      ],
+      "properties": {
+        "buffer_id": {
+          "$ref": "#/$defs/id"
+        },
+        "upstream_ids": {
+          "$ref": "#/$defs/ids"
+        },
+        "downstream_ids": {
+          "$ref": "#/$defs/ids"
+        },
+        "capacity": {
+          "$ref": "#/$defs/seconds"
+        },
+        "min_lag_s": {
+          "$ref": "#/$defs/seconds"
+        },
+        "initial_occupancy": {
+          "$ref": "#/$defs/seconds"
+        },
+        "occupancy": {
+          "$ref": "#/$defs/seconds"
+        },
+        "opening_occupants": {
+          "$ref": "#/$defs/ids"
+        },
+        "occupants": {
+          "$ref": "#/$defs/ids"
+        },
+        "kind": {
+          "enum": [
+            "fifo_lane",
+            "random_access",
+            "soak_rack",
+            "multi_lane"
+          ]
+        },
+        "lanes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/lane"
+          }
+        },
+        "resequence_policy": {
+          "type": "object",
+          "properties": {
+            "allow_resequence": {
+              "type": "boolean"
+            },
+            "max_swap_window": {
+              "$ref": "#/$defs/seconds"
+            }
+          },
+          "required": [
+            "allow_resequence",
+            "max_swap_window"
+          ]
+        },
+        "position_basis": {
+          "enum": [
+            "confirmed",
+            "logical_projection"
+          ]
+        },
+        "intake_window_s": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "intake_limit": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "order": {
+      "type": "object",
+      "required": [
+        "order_id",
+        "quantity",
+        "tardiness_weight"
+      ],
+      "properties": {
+        "order_id": {
+          "$ref": "#/$defs/id"
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tardiness_weight": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "due_s": {
+          "$ref": "#/$defs/seconds"
+        },
+        "due_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "process_id": {
+          "type": "string"
+        },
+        "process_version": {
+          "type": "string"
+        },
+        "item_id": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "integer"
+        },
+        "process_parameters": {
+          "type": "object"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "due_s"
+          ]
+        },
+        {
+          "required": [
+            "due_at"
+          ]
+        }
+      ]
+    },
+    "unit": {
+      "type": "object",
+      "required": [
+        "unit_id",
+        "order_id",
+        "route",
+        "attributes",
+        "options",
+        "initial_state",
+        "unit_kind",
+        "status",
+        "parent_unit_id",
+        "current_position",
+        "position_revision"
+      ],
+      "properties": {
+        "unit_id": {
+          "$ref": "#/$defs/id"
+        },
+        "order_id": {
+          "$ref": "#/$defs/id"
+        },
+        "route": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "attributes": {
+          "type": "object"
+        },
+        "options": {
+          "$ref": "#/$defs/ids"
+        },
+        "initial_state": {
+          "$ref": "#/$defs/id"
+        },
+        "unit_kind": {
+          "enum": [
+            "primary",
+            "subassembly"
+          ]
+        },
+        "status": {
+          "enum": [
+            "normal",
+            "hold",
+            "rework",
+            "repair",
+            "scrapped"
+          ]
+        },
+        "parent_unit_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "current_position": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/position"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "position_revision": {
+          "$ref": "#/$defs/seconds"
+        },
+        "route_version": {
+          "type": "string"
+        },
+        "operation_instances": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/operation_instance"
+          }
+        },
+        "position_basis": {
+          "enum": [
+            "confirmed",
+            "logical_projection"
+          ]
+        }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "predecessor_ids",
+        "duration_s",
+        "min_lag_s",
+        "required_roles",
+        "required_capabilities",
+        "parameters"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "predecessor_ids": {
+          "$ref": "#/$defs/ids"
+        },
+        "duration_s": {
+          "$ref": "#/$defs/seconds"
+        },
+        "min_lag_s": {
+          "$ref": "#/$defs/seconds"
+        },
+        "required_roles": {
+          "$ref": "#/$defs/ids"
+        },
+        "required_capabilities": {
+          "$ref": "#/$defs/ids"
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "max_wait_s": {
+              "$ref": "#/$defs/seconds",
+              "description": "Inclusive maximum seconds from each predecessor completion to this operation's start."
+            },
+            "resource_cycle_s": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/seconds"
+              }
+            }
+          },
+          "additionalProperties": {
+            "type": [
+              "number",
+              "string",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "operation_instance_id": {
+          "$ref": "#/$defs/id"
+        },
+        "visit_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "route_version": {
+          "type": "string"
+        },
+        "unit_id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "processes": {
+      "type": "object",
+      "required": [
+        "operations",
+        "sequence_setup",
+        "run_length_bounds",
+        "sliding_window_caps"
+      ],
+      "properties": {
+        "operations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/operation"
+          }
+        },
+        "sequence_setup": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "duration_s"
+                ],
+                "properties": {
+                  "duration_s": {
+                    "$ref": "#/$defs/seconds"
+                  },
+                  "cost": {
+                    "$ref": "#/$defs/seconds"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "run_length_bounds": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "minimum",
+              "maximum"
+            ],
+            "properties": {
+              "minimum": {
+                "$ref": "#/$defs/seconds"
+              },
+              "maximum": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "sliding_window_caps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "option",
+              "window",
+              "limit"
+            ],
+            "properties": {
+              "option": {
+                "$ref": "#/$defs/id"
+              },
+              "window": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "limit": {
+                "$ref": "#/$defs/seconds"
+              }
+            }
+          }
+        },
+        "parameters": {
+          "type": "object"
+        }
+      }
+    },
+    "requirement": {
+      "type": "object",
+      "properties": {
+        "requires_warehouse_lock": {
+          "type": "boolean"
+        },
+        "demand_id": {
+          "$ref": "#/$defs/id"
+        },
+        "item_id": {
+          "$ref": "#/$defs/id"
+        },
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "stock_uom": {
+          "$ref": "#/$defs/id"
+        },
+        "allowed_warehouse_ids": {
+          "$ref": "#/$defs/ids",
+          "minItems": 1
+        },
+        "gross_quantity": {
+          "$ref": "#/$defs/seconds"
+        },
+        "satisfied_quantity": {
+          "$ref": "#/$defs/seconds"
+        },
+        "quantity": {
+          "$ref": "#/$defs/seconds"
+        },
+        "order_id": {
+          "$ref": "#/$defs/id"
+        },
+        "option_code": {
+          "$ref": "#/$defs/id"
+        },
+        "consumed_quantity": {
+          "$ref": "#/$defs/seconds"
+        },
+        "wip_claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/wip_claim"
+          }
+        },
+        "consume_at": {
+          "enum": [
+            "start",
+            "end"
+          ]
+        }
+      },
+      "required": [
+        "demand_id",
+        "item_id",
+        "operation_id",
+        "stock_uom",
+        "allowed_warehouse_ids",
+        "gross_quantity",
+        "satisfied_quantity",
+        "quantity"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "order_id"
+          ]
+        },
+        {
+          "required": [
+            "option_code"
+          ]
+        }
+      ]
+    },
+    "supply": {
+      "type": "object",
+      "properties": {
+        "requires_warehouse_lock": {
+          "type": "boolean"
+        },
+        "supply_id": {
+          "$ref": "#/$defs/id"
+        },
+        "item_id": {
+          "$ref": "#/$defs/id"
+        },
+        "warehouse_id": {
+          "$ref": "#/$defs/id"
+        },
+        "warehouse_kind": {
+          "enum": [
+            "source",
+            "wip",
+            "quarantine"
+          ]
+        },
+        "stock_uom": {
+          "$ref": "#/$defs/id"
+        },
+        "on_hand": {
+          "$ref": "#/$defs/seconds"
+        },
+        "reserved": {
+          "$ref": "#/$defs/seconds"
+        },
+        "blocked": {
+          "$ref": "#/$defs/seconds"
+        },
+        "issued_unconsumed": {
+          "$ref": "#/$defs/seconds"
+        },
+        "available": {
+          "$ref": "#/$defs/seconds"
+        },
+        "available_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "source_doc": {
+          "$ref": "#/$defs/id"
+        },
+        "order_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "operation_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "incoming_quantity": {
+          "$ref": "#/$defs/seconds"
+        },
+        "available_s": {
+          "$ref": "#/$defs/seconds"
+        }
+      },
+      "required": [
+        "supply_id",
+        "item_id",
+        "warehouse_id",
+        "warehouse_kind",
+        "stock_uom",
+        "on_hand",
+        "reserved",
+        "blocked",
+        "issued_unconsumed",
+        "available",
+        "available_at",
+        "source_doc"
+      ]
+    },
+    "materials": {
+      "type": "object",
+      "required": [
+        "requirements",
+        "supplies"
+      ],
+      "properties": {
+        "requires_warehouse_lock": {
+          "type": "boolean"
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/requirement"
+          }
+        },
+        "supplies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/supply"
+          }
+        }
+      }
+    },
+    "allocation": {
+      "type": "object",
+      "required": [
+        "allocation_id",
+        "order_id",
+        "operation_id",
+        "resource_ids",
+        "starts_at",
+        "ends_at",
+        "quantity"
+      ],
+      "properties": {
+        "allocation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "order_id": {
+          "$ref": "#/$defs/id"
+        },
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "resource_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1
+        },
+        "starts_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "ends_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "unit_id": {
+          "$ref": "#/$defs/id"
+        },
+        "operation_instance_id": {
+          "$ref": "#/$defs/id"
+        },
+        "visit_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "route_version": {
+          "type": "string"
+        },
+        "slot_id": {
+          "$ref": "#/$defs/id"
+        },
+        "batch_id": {
+          "$ref": "#/$defs/id"
+        },
+        "segment_id": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "required": [
+        "execution_id",
+        "order_id",
+        "operation_id",
+        "state",
+        "completed_quantity"
+      ],
+      "properties": {
+        "execution_id": {
+          "$ref": "#/$defs/id"
+        },
+        "order_id": {
+          "$ref": "#/$defs/id"
+        },
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "state": {
+          "$ref": "#/$defs/id"
+        },
+        "completed_quantity": {
+          "$ref": "#/$defs/seconds"
+        },
+        "resource_id": {
+          "$ref": "#/$defs/id"
+        },
+        "unit_id": {
+          "$ref": "#/$defs/id"
+        },
+        "starts_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "ends_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "actual_starts_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "actual_ends_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "operation_instance_id": {
+          "$ref": "#/$defs/id"
+        },
+        "visit_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "route_version": {
+          "type": "string"
+        },
+        "slot_id": {
+          "$ref": "#/$defs/id"
+        },
+        "batch_id": {
+          "$ref": "#/$defs/id"
+        },
+        "segment_id": {
+          "$ref": "#/$defs/id"
+        },
+        "process_version": {
+          "type": "string"
+        }
+      }
+    },
+    "control_state": {
+      "type": "object",
+      "required": [
+        "resource_id"
+      ],
+      "properties": {
+        "resource_id": {
+          "$ref": "#/$defs/id"
+        },
+        "program_version": {
+          "type": "string"
+        },
+        "observed_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "registers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "project_resources": {
+          "$ref": "#/$defs/ids"
+        }
+      }
+    },
+    "revisions": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/id"
+      },
+      "propertyNames": {
+        "pattern": "^[^:\\s]+:.+$"
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "required": [
+        "plant",
+        "resources",
+        "buffers",
+        "orders",
+        "units",
+        "processes",
+        "materials",
+        "schedules",
+        "executions",
+        "telemetry",
+        "control",
+        "revisions",
+        "protocol_version",
+        "schema_version",
+        "snapshot_id",
+        "plant_namespace",
+        "captured_at",
+        "as_of",
+        "event_watermarks",
+        "consistency",
+        "assemblies"
+      ],
+      "properties": {
+        "plant": {
+          "$ref": "#/$defs/plant"
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/resource"
+          }
+        },
+        "buffers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/buffer"
+          }
+        },
+        "orders": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/order"
+          }
+        },
+        "units": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/unit"
+          }
+        },
+        "processes": {
+          "$ref": "#/$defs/processes"
+        },
+        "materials": {
+          "$ref": "#/$defs/materials"
+        },
+        "schedules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/allocation"
+          }
+        },
+        "executions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/execution"
+          }
+        },
+        "telemetry": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sample"
+          }
+        },
+        "control": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/control_state"
+          }
+        },
+        "revisions": {
+          "$ref": "#/$defs/revisions"
+        },
+        "buffer_events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/station_event",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "buffer_enter",
+                  "buffer_exit"
+                ]
+              }
+            }
+          }
+        },
+        "conformance": {
+          "type": "object",
+          "properties": {
+            "schedule": {
+              "$ref": "#/$defs/allocation"
+            },
+            "execution": {
+              "$ref": "#/$defs/execution"
+            },
+            "control": {
+              "type": "object"
+            }
+          }
+        },
+        "protocol_version": {
+          "const": "1.1"
+        },
+        "schema_version": {
+          "const": "1.1"
+        },
+        "snapshot_id": {
+          "$ref": "#/$defs/id"
+        },
+        "plant_namespace": {
+          "$ref": "#/$defs/id"
+        },
+        "captured_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "as_of": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "event_watermarks": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/seconds"
+          }
+        },
+        "consistency": {
+          "enum": [
+            "revision_checked",
+            "unverified"
+          ]
+        },
+        "assemblies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assembly"
+          }
+        },
+        "pending_transactions": {
+          "$ref": "#/$defs/ids"
+        },
+        "topology": {
+          "$ref": "#/$defs/topology"
+        },
+        "inventory_reservations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inventory_reservation_fact"
+          },
+          "minItems": 0
+        },
+        "assembly_bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assembly_binding_fact"
+          },
+          "minItems": 0
+        },
+        "source_id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "plant": {
+                "properties": {
+                  "planning_model": {
+                    "const": "hybrid_plant"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "topology"
+            ]
+          }
+        }
+      ]
+    },
+    "revisions_request": {
+      "type": "object",
+      "required": [
+        "bypass_cache"
+      ],
+      "properties": {
+        "bypass_cache": {
+          "const": true
+        },
+        "order_ids": {
+          "$ref": "#/$defs/ids"
+        },
+        "resource_ids": {
+          "$ref": "#/$defs/ids"
+        }
+      }
+    },
+    "revisions_response": {
+      "type": "object",
+      "required": [
+        "revisions"
+      ],
+      "properties": {
+        "revisions": {
+          "$ref": "#/$defs/revisions"
+        }
+      }
+    },
+    "commit": {
+      "type": "object",
+      "required": [
+        "target",
+        "idempotency_key",
+        "expected_revisions",
+        "payload",
+        "snapshot_id"
+      ],
+      "properties": {
+        "target": {
+          "enum": [
+            "schedule",
+            "execution",
+            "control",
+            "inventory_reservation",
+            "assembly_binding"
+          ]
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/id"
+        },
+        "expected_revisions": {
+          "$ref": "#/$defs/revisions",
+          "minProperties": 1
+        },
+        "payload": {
+          "type": "object"
+        },
+        "snapshot_id": {
+          "$ref": "#/$defs/id"
+        },
+        "plant_namespace": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "const": "schedule"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "type": "object",
+                "required": [
+                  "allocations"
+                ],
+                "properties": {
+                  "allocations": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/allocation"
+                    },
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "const": "execution"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "type": "object",
+                "required": [
+                  "executions"
+                ],
+                "properties": {
+                  "executions": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/execution",
+                      "required": [
+                        "resource_id"
+                      ]
+                    },
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "const": "control"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "type": "object",
+                "required": [
+                  "resource_ids",
+                  "structured_text"
+                ],
+                "properties": {
+                  "resource_ids": {
+                    "$ref": "#/$defs/ids",
+                    "minItems": 1
+                  },
+                  "structured_text": {
+                    "$ref": "#/$defs/id"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "const": "inventory_reservation"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "plant_namespace"
+            ],
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/inventory_reservation"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "const": "assembly_binding"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "plant_namespace"
+            ],
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/assembly_binding"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "receipt": {
+      "type": "object",
+      "required": [
+        "receipt_id",
+        "target",
+        "before_revisions",
+        "after_revisions",
+        "compensation_token",
+        "replayed"
+      ],
+      "properties": {
+        "receipt_id": {
+          "$ref": "#/$defs/id"
+        },
+        "target": {
+          "enum": [
+            "schedule",
+            "execution",
+            "control",
+            "inventory_reservation",
+            "assembly_binding"
+          ]
+        },
+        "before_revisions": {
+          "$ref": "#/$defs/revisions"
+        },
+        "after_revisions": {
+          "$ref": "#/$defs/revisions"
+        },
+        "compensation_token": {
+          "$ref": "#/$defs/id"
+        },
+        "replayed": {
+          "type": "boolean"
+        },
+        "plant_namespace": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "const": "inventory_reservation"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "plant_namespace"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "const": "assembly_binding"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "plant_namespace"
+            ]
+          }
+        }
+      ]
+    },
+    "compensation": {
+      "type": "object",
+      "required": [
+        "idempotency_key",
+        "target",
+        "receipt"
+      ],
+      "properties": {
+        "idempotency_key": {
+          "$ref": "#/$defs/id"
+        },
+        "target": {
+          "enum": [
+            "schedule",
+            "execution",
+            "control",
+            "inventory_reservation",
+            "assembly_binding"
+          ]
+        },
+        "receipt": {
+          "$ref": "#/$defs/receipt"
+        },
+        "reviewed": {
+          "type": "object"
+        },
+        "plant_namespace": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "const": "inventory_reservation"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "plant_namespace"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "const": "assembly_binding"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "plant_namespace"
+            ]
+          }
+        }
+      ]
+    },
+    "push_once": {
+      "type": "object",
+      "required": [
+        "receiver_url"
+      ],
+      "properties": {
+        "receiver_url": {
+          "$ref": "#/$defs/http_url"
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "enum": [
+                "SCHEMA_INVALID",
+                "TOPOLOGY_INVALID",
+                "IDEMPOTENCY_CONFLICT",
+                "STALE_REVISION",
+                "SNAPSHOT_DRIFT",
+                "PRODUCTION_WRITE_FORBIDDEN",
+                "RECOVERY_REQUIRED",
+                "READBACK_MISMATCH",
+                "UNSUPPORTED_CAPABILITY",
+                "UPSTREAM_UNAVAILABLE",
+                "INTERNAL_ERROR"
+              ]
+            },
+            "message": {
+              "$ref": "#/$defs/id"
+            },
+            "field_path": {
+              "type": "string"
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "details": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "field_path",
+            "retryable",
+            "details"
+          ]
+        }
+      },
+      "required": [
+        "error"
+      ]
+    },
+    "registered": {
+      "type": "object",
+      "required": [
+        "registered",
+        "plant_namespace"
+      ],
+      "properties": {
+        "registered": {
+          "const": true
+        },
+        "plant_namespace": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "telemetry_ack": {
+      "type": "object",
+      "required": [
+        "accepted"
+      ],
+      "properties": {
+        "accepted": {
+          "$ref": "#/$defs/seconds"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/event_ack"
+        }
+      ]
+    },
+    "event_ack": {
+      "type": "object",
+      "required": [
+        "receipt_id",
+        "event_id",
+        "replayed",
+        "received_at",
+        "late_ignored",
+        "acked_sequence_no"
+      ],
+      "properties": {
+        "receipt_id": {
+          "$ref": "#/$defs/id"
+        },
+        "event_id": {
+          "$ref": "#/$defs/id"
+        },
+        "replayed": {
+          "type": "boolean"
+        },
+        "received_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "late_ignored": {
+          "type": "boolean"
+        },
+        "acked_sequence_no": {
+          "$ref": "#/$defs/seconds"
+        },
+        "sequence_gap": {
+          "type": "object"
+        },
+        "late_resource_ids": {
+          "$ref": "#/$defs/ids"
+        }
+      }
+    },
+    "compensated": {
+      "type": "object",
+      "required": [
+        "receipt_id",
+        "target",
+        "restored",
+        "replayed"
+      ],
+      "properties": {
+        "receipt_id": {
+          "$ref": "#/$defs/id"
+        },
+        "target": {
+          "enum": [
+            "schedule",
+            "execution",
+            "control",
+            "inventory_reservation",
+            "assembly_binding"
+          ]
+        },
+        "restored": {
+          "const": true
+        },
+        "replayed": {
+          "type": "boolean"
+        },
+        "plant_namespace": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "const": "inventory_reservation"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "plant_namespace"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "const": "assembly_binding"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "plant_namespace"
+            ]
+          }
+        }
+      ]
+    },
+    "recovery_conflict": {
+      "$ref": "#/$defs/error"
+    },
+    "capabilities": {
+      "type": "object",
+      "properties": {
+        "erp_order": {
+          "type": "object",
+          "properties": {
+            "read": {
+              "type": "boolean"
+            },
+            "write": {
+              "type": "boolean"
+            },
+            "version_conflict": {
+              "type": "boolean"
+            },
+            "compensate": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "read",
+            "write",
+            "version_conflict",
+            "compensate"
+          ]
+        },
+        "capp_process": {
+          "type": "object",
+          "properties": {
+            "read": {
+              "type": "boolean"
+            },
+            "write": {
+              "type": "boolean"
+            },
+            "version_conflict": {
+              "type": "boolean"
+            },
+            "compensate": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "read",
+            "write",
+            "version_conflict",
+            "compensate"
+          ]
+        },
+        "wms_inventory": {
+          "type": "object",
+          "properties": {
+            "read": {
+              "type": "boolean"
+            },
+            "write": {
+              "type": "boolean"
+            },
+            "version_conflict": {
+              "type": "boolean"
+            },
+            "compensate": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "read",
+            "write",
+            "version_conflict",
+            "compensate"
+          ]
+        },
+        "aps_schedule": {
+          "type": "object",
+          "properties": {
+            "read": {
+              "type": "boolean"
+            },
+            "write": {
+              "type": "boolean"
+            },
+            "version_conflict": {
+              "type": "boolean"
+            },
+            "compensate": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "read",
+            "write",
+            "version_conflict",
+            "compensate"
+          ]
+        },
+        "mes_execution": {
+          "type": "object",
+          "properties": {
+            "read": {
+              "type": "boolean"
+            },
+            "write": {
+              "type": "boolean"
+            },
+            "version_conflict": {
+              "type": "boolean"
+            },
+            "compensate": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "read",
+            "write",
+            "version_conflict",
+            "compensate"
+          ]
+        },
+        "scada_telemetry": {
+          "type": "object",
+          "properties": {
+            "read": {
+              "type": "boolean"
+            },
+            "write": {
+              "type": "boolean"
+            },
+            "version_conflict": {
+              "type": "boolean"
+            },
+            "compensate": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "read",
+            "write",
+            "version_conflict",
+            "compensate"
+          ]
+        },
+        "plc_control": {
+          "type": "object",
+          "properties": {
+            "read": {
+              "type": "boolean"
+            },
+            "write": {
+              "type": "boolean"
+            },
+            "version_conflict": {
+              "type": "boolean"
+            },
+            "compensate": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "read",
+            "write",
+            "version_conflict",
+            "compensate"
+          ]
+        }
+      },
+      "required": [
+        "erp_order",
+        "capp_process",
+        "wms_inventory",
+        "aps_schedule",
+        "mes_execution",
+        "scada_telemetry",
+        "plc_control"
+      ]
+    },
+    "position": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "station",
+            "buffer"
+          ]
+        },
+        "ref_id": {
+          "$ref": "#/$defs/id"
+        },
+        "lane_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "position_index": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "slot_id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "kind",
+        "ref_id",
+        "lane_id",
+        "position_index"
+      ]
+    },
+    "lane_entry": {
+      "type": "object",
+      "properties": {
+        "unit_id": {
+          "$ref": "#/$defs/id"
+        },
+        "position_index": {
+          "$ref": "#/$defs/seconds"
+        },
+        "entered_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "unit_id",
+        "position_index",
+        "entered_at"
+      ]
+    },
+    "lane": {
+      "type": "object",
+      "properties": {
+        "lane_id": {
+          "$ref": "#/$defs/id"
+        },
+        "capacity": {
+          "$ref": "#/$defs/seconds"
+        },
+        "units": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/lane_entry"
+          }
+        }
+      },
+      "required": [
+        "lane_id",
+        "capacity",
+        "units"
+      ]
+    },
+    "slot": {
+      "type": "object",
+      "properties": {
+        "binding_policy": {
+          "enum": [
+            "locked",
+            "rebindable"
+          ],
+          "description": "An existing binding defaults to locked. An empty slot with no policy can use an unowned compatible component."
+        },
+        "transfer_lag_s": {
+          "$ref": "#/$defs/seconds"
+        },
+        "min_lag_s": {
+          "$ref": "#/$defs/seconds"
+        },
+        "max_wait_s": {
+          "$ref": "#/$defs/seconds"
+        },
+        "slot_id": {
+          "$ref": "#/$defs/id"
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "compatible_types": {
+          "$ref": "#/$defs/ids",
+          "minItems": 1
+        },
+        "bound_unit_ids": {
+          "$ref": "#/$defs/ids"
+        }
+      },
+      "required": [
+        "slot_id",
+        "quantity",
+        "compatible_types",
+        "bound_unit_ids"
+      ]
+    },
+    "assembly": {
+      "type": "object",
+      "properties": {
+        "binding_policy": {
+          "enum": [
+            "locked",
+            "rebindable",
+            "unbound"
+          ]
+        },
+        "transfer_lag_s": {
+          "$ref": "#/$defs/seconds"
+        },
+        "min_lag_s": {
+          "$ref": "#/$defs/seconds"
+        },
+        "max_wait_s": {
+          "$ref": "#/$defs/seconds"
+        },
+        "parent_unit_id": {
+          "$ref": "#/$defs/id"
+        },
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/slot"
+          },
+          "minItems": 1
+        },
+        "kitting_ready": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "parent_unit_id",
+        "operation_id",
+        "slots",
+        "kitting_ready"
+      ]
+    },
+    "wip_claim": {
+      "type": "object",
+      "properties": {
+        "supply_id": {
+          "$ref": "#/$defs/id"
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "supply_id",
+        "quantity"
+      ]
+    },
+    "event_record": {
+      "type": "object",
+      "properties": {
+        "route": {
+          "enum": [
+            "ingest/telemetry",
+            "ingest/station-events",
+            "ingest/domain-events"
+          ]
+        },
+        "body": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "route",
+        "body"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "route": {
+                "const": "ingest/telemetry"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "body": {
+                "$ref": "#/$defs/telemetry"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "route": {
+                "const": "ingest/station-events"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "body": {
+                "$ref": "#/$defs/station_event"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "route": {
+                "const": "ingest/domain-events"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "body": {
+                "$ref": "#/$defs/domain_event"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "events_response": {
+      "type": "object",
+      "properties": {
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event_record"
+          }
+        }
+      },
+      "required": [
+        "events"
+      ]
+    },
+    "operation_instance": {
+      "type": "object",
+      "required": [
+        "operation_id"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "unit_id": {
+          "$ref": "#/$defs/id"
+        },
+        "operation_instance_id": {
+          "$ref": "#/$defs/id"
+        },
+        "visit_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "route_version": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "target_capability": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "enum": [
+            "schedule",
+            "execution",
+            "control",
+            "inventory_reservation",
+            "assembly_binding"
+          ]
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "write": {
+          "type": "boolean"
+        },
+        "readback": {
+          "type": "boolean"
+        },
+        "compensate": {
+          "type": "boolean"
+        },
+        "ready": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "target",
+        "read",
+        "write",
+        "readback",
+        "compensate",
+        "ready"
+      ],
+      "additionalProperties": false
+    },
+    "resource_slot": {
+      "type": "object",
+      "properties": {
+        "reservations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "reservation_id": { "$ref": "#/$defs/id" },
+              "revision": { "$ref": "#/$defs/id" },
+              "unit_id": { "$ref": "#/$defs/id" },
+              "effect": { "type": "string", "enum": ["capacity_only", "mes_window"] },
+              "execution_id": { "$ref": "#/$defs/id" },
+              "starts_at": { "$ref": "#/$defs/timestamp" },
+              "ends_at": { "$ref": "#/$defs/timestamp" }
+            },
+            "required": ["reservation_id", "revision", "unit_id", "effect", "starts_at", "ends_at"],
+            "additionalProperties": false
+          }
+        },
+        "resource_id": {
+          "$ref": "#/$defs/id"
+        },
+        "slot_id": {
+          "$ref": "#/$defs/id"
+        },
+        "initial_setup": {
+          "$ref": "#/$defs/id"
+        },
+        "unavailable_windows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "$ref": "#/$defs/timestamp"
+            }
+          },
+          "default": []
+        }
+      },
+      "required": [
+        "resource_id",
+        "slot_id"
+      ],
+      "additionalProperties": false
+    },
+    "production_batch": {
+      "type": "object",
+      "properties": {
+        "batch_id": {
+          "$ref": "#/$defs/id"
+        },
+        "resource_id": {
+          "$ref": "#/$defs/id"
+        },
+        "stock_uom": {
+          "$ref": "#/$defs/id"
+        },
+        "recipe_family": {
+          "$ref": "#/$defs/id"
+        },
+        "member_instance_ids": {
+          "$ref": "#/$defs/ids",
+          "minItems": 1
+        },
+        "cycle": {
+          "$ref": "#/$defs/batch_cycle"
+        }
+      },
+      "required": [
+        "batch_id",
+        "resource_id",
+        "stock_uom",
+        "recipe_family",
+        "member_instance_ids"
+      ],
+      "additionalProperties": false
+    },
+    "segment": {
+      "type": "object",
+      "properties": {
+        "segment_id": {
+          "$ref": "#/$defs/id"
+        },
+        "planning_model": {
+          "enum": [
+            "flow_sequence",
+            "discrete_job_shop"
+          ]
+        },
+        "operation_instance_ids": {
+          "$ref": "#/$defs/ids",
+          "minItems": 1
+        }
+      },
+      "required": [
+        "segment_id",
+        "planning_model",
+        "operation_instance_ids"
+      ],
+      "additionalProperties": false
+    },
+    "handoff": {
+      "type": "object",
+      "properties": {
+        "handoff_id": {
+          "$ref": "#/$defs/id"
+        },
+        "source_instance_id": {
+          "$ref": "#/$defs/id"
+        },
+        "target_instance_id": {
+          "$ref": "#/$defs/id"
+        },
+        "material_id": {
+          "$ref": "#/$defs/id"
+        },
+        "stock_uom": {
+          "$ref": "#/$defs/id"
+        },
+        "buffer_id": {
+          "$ref": "#/$defs/id"
+        },
+        "lot_id": {
+          "$ref": "#/$defs/id"
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "output_quantity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "input_quantity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "transfer_s": {
+          "$ref": "#/$defs/seconds"
+        },
+        "available_s": {
+          "$ref": "#/$defs/seconds"
+        }
+      },
+      "required": [
+        "handoff_id",
+        "source_instance_id",
+        "target_instance_id",
+        "material_id",
+        "stock_uom",
+        "buffer_id",
+        "lot_id",
+        "quantity",
+        "output_quantity",
+        "input_quantity",
+        "transfer_s",
+        "available_s"
+      ],
+      "additionalProperties": false
+    },
+    "topology": {
+      "type": "object",
+      "properties": {
+        "slots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/resource_slot"
+          },
+          "minItems": 0
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/segment"
+          },
+          "minItems": 1
+        },
+        "batches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/production_batch"
+          },
+          "minItems": 0
+        },
+        "handoffs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/handoff"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "slots",
+        "segments",
+        "batches",
+        "handoffs"
+      ],
+      "additionalProperties": false
+    },
+    "inventory_reservation": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "$ref": "#/$defs/id"
+        },
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "operation_instance_id": {
+          "$ref": "#/$defs/id"
+        },
+        "unit_id": {
+          "$ref": "#/$defs/id"
+        },
+        "route_version": {
+          "$ref": "#/$defs/id"
+        },
+        "demand_id": {
+          "$ref": "#/$defs/id"
+        },
+        "material_row_id": {
+          "$ref": "#/$defs/id"
+        },
+        "material_id": {
+          "$ref": "#/$defs/id"
+        },
+        "warehouse_id": {
+          "$ref": "#/$defs/id"
+        },
+        "lot_id": {
+          "$ref": "#/$defs/id"
+        },
+        "stock_uom": {
+          "$ref": "#/$defs/id"
+        },
+        "visit_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "order_id",
+        "operation_id",
+        "operation_instance_id",
+        "unit_id",
+        "route_version",
+        "demand_id",
+        "material_row_id",
+        "material_id",
+        "warehouse_id",
+        "lot_id",
+        "stock_uom",
+        "visit_index",
+        "quantity"
+      ],
+      "additionalProperties": false
+    },
+    "assembly_binding": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "$ref": "#/$defs/id"
+        },
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "operation_instance_id": {
+          "$ref": "#/$defs/id"
+        },
+        "unit_id": {
+          "$ref": "#/$defs/id"
+        },
+        "route_version": {
+          "$ref": "#/$defs/id"
+        },
+        "slot_id": {
+          "$ref": "#/$defs/id"
+        },
+        "new_child_unit_id": {
+          "$ref": "#/$defs/id"
+        },
+        "compatible_family": {
+          "$ref": "#/$defs/id"
+        },
+        "visit_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "previous_child_unit_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "binding_policy": {
+          "enum": [
+            "unbound",
+            "soft"
+          ]
+        }
+      },
+      "required": [
+        "order_id",
+        "operation_id",
+        "operation_instance_id",
+        "unit_id",
+        "route_version",
+        "slot_id",
+        "new_child_unit_id",
+        "compatible_family",
+        "visit_index",
+        "quantity",
+        "previous_child_unit_id",
+        "binding_policy"
+      ],
+      "additionalProperties": false
+    },
+    "inventory_reservation_fact": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/id"
+        },
+        "value": {
+          "$ref": "#/$defs/inventory_reservation"
+        },
+        "reservation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "remaining_quantity": {
+          "$ref": "#/$defs/seconds"
+        }
+      },
+      "required": [
+        "revision",
+        "value",
+        "reservation_id",
+        "remaining_quantity"
+      ],
+      "additionalProperties": false
+    },
+    "assembly_binding_fact": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/id"
+        },
+        "value": {
+          "$ref": "#/$defs/assembly_binding"
+        },
+        "actual_locked": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "revision",
+        "value",
+        "actual_locked"
+      ],
+      "additionalProperties": false
+    },
+    "batch_cycle": {
+      "type": "object",
+      "properties": {
+        "min_load": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_load": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "load_s": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "process_s": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "unload_s": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "handling_resource_id": {
+          "$ref": "#/$defs/id"
+        },
+        "load_windows_s": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "unload_windows_s": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "formed",
+            "loading",
+            "running",
+            "unloading",
+            "completed",
+            "failed"
+          ]
+        },
+        "actual": {
+          "type": "object",
+          "properties": {
+            "load_start_s": {
+              "type": "integer"
+            },
+            "load_end_s": {
+              "type": "integer"
+            },
+            "start_s": {
+              "type": "integer"
+            },
+            "end_s": {
+              "type": "integer"
+            },
+            "unload_start_s": {
+              "type": "integer"
+            },
+            "release_s": {
+              "type": "integer"
+            }
+          },
+          "additionalProperties": false
+        },
+        "membership_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "min_load",
+        "max_load",
+        "load_s",
+        "process_s",
+        "unload_s",
+        "handling_resource_id",
+        "load_windows_s",
+        "unload_windows_s",
+        "state",
+        "actual",
+        "membership_sha256"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

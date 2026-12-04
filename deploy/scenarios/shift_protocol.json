@@ -1,0 +1,92 @@
+{
+  "native_model": "automotive-sequence",
+  "scenario_option": "automotive_scenario",
+  "model_aliases": {
+    "machining": "discrete_job_shop",
+    "automotive-sequence": "flow_sequence"
+  },
+  "doctypes": {
+    "rules": "IUOS Automotive Planning Rules",
+    "order": "Sales Order",
+    "line": "Sales Order Item",
+    "requirement": "IUOS Automotive Material Requirement",
+    "supply": "IUOS Automotive Material Supply",
+    "opening": "IUOS Automotive Opening Buffer Event",
+    "window": "IUOS Automotive Assembly Window"
+  },
+  "unit_fields": {
+    "id": "vehicle_id",
+    "options": "vehicle_options",
+    "initial": "opening_state",
+    "buffer": "opening_buffer"
+  },
+  "unit_attributes": {
+    "body": "body_family",
+    "color": "paint_color"
+  },
+  "item_attribute": "model",
+  "opening_buffers": {
+    "raw": "",
+    "white": "WP",
+    "painted": "PA"
+  },
+  "calendar_fields": {
+    "shift_date": [
+      "date",
+      "Date"
+    ],
+    "shift_start": [
+      "shift_start",
+      "Data"
+    ],
+    "shift_timezone": [
+      "timezone",
+      "Data"
+    ]
+  },
+  "rules": {
+    "horizon_s": [
+      "horizon_s"
+    ],
+    "wp_transport_s": [
+      "transport_s",
+      "WP"
+    ],
+    "pa_transport_s": [
+      "transport_s",
+      "PA"
+    ],
+    "wp_capacity": [
+      "buffers",
+      "WP",
+      "capacity"
+    ],
+    "pa_capacity": [
+      "buffers",
+      "PA",
+      "capacity"
+    ],
+    "paint_minimum_run": [
+      "paint_run",
+      "minimum"
+    ],
+    "paint_maximum_run": [
+      "paint_run",
+      "maximum"
+    ],
+    "paint_intake_window_s": [
+      "paint_intake",
+      "window_s"
+    ],
+    "paint_intake_limit": [
+      "paint_intake",
+      "limit"
+    ]
+  },
+  "required_stages": [
+    "P",
+    "A"
+  ],
+  "capability_stage": "W",
+  "issue_stage": "A"
+}

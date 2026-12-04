@@ -1,0 +1,15 @@
+services:
+  fuxa:
+    image: frangoteam/fuxa@sha256:e470070d4b9542a6453cf836d960d7f5e502c981b4da53152199405aa26178f1
+    ports: !override
+      - "127.0.0.1:38881:1881"
+    volumes:
+      - fuxa-pkg:/usr/src/app/FUXA/server/_pkg
+  openplc:
+    image: ghcr.io/autonomy-logic/openplc-runtime@sha256:378deec33b371eb09f8344e714d88b48efc7387f631f793371ba9f6a6e381c9f
+    ports: !override
+      - "127.0.0.1:38443:8443"
+      - "127.0.0.1:31502:502"
+
+volumes:
+  fuxa-pkg:

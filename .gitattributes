@@ -1,0 +1,5 @@
+* -text
+*.ico binary
+*.png binary
+southbound_kit/PROTOCOL_V1.md -text
+southbound_kit/schemas/protocol_v1.json -text

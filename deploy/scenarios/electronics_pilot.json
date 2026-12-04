@@ -1,0 +1,20 @@
+{
+  "plant_namespace": "electronics-pilot",
+  "shift_started_at": "2026-12-02T08:00:00+08:00",
+  "plant_timezone": "Asia/Shanghai",
+  "horizon_s": 5400,
+  "orders": ["PCB-01", "PCB-02", "PCB-03"],
+  "due_s": 4500,
+  "resources": {"C1": "coat", "C2": "coat", "O1": "cure", "Q1": "inspect"},
+  "operations": [
+    {"operation_id": "coat", "name": "三防涂覆", "duration_s": 61},
+    {"operation_id": "cure", "name": "恒温固化", "duration_s": 83, "predecessor_ids": ["coat"], "min_lag_s": 1200},
+    {"operation_id": "inspect", "name": "终检测装", "duration_s": 47, "predecessor_ids": ["cure"]}
+  ],
+  "buffer": {"buffer_id": "rack", "upstream": "coat", "downstream": "cure", "capacity": 1},
+  "material": {"item": "curing-agent", "operation_id": "cure", "quantity": 1},
+  "supplies": [
+    {"id": "opening", "item": "curing-agent", "available_s": 0, "quantity": 1},
+    {"id": "delivery", "item": "curing-agent", "available_s": 2600, "quantity": 2}
+  ]
+}

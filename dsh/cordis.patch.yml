@@ -1,0 +1,70 @@
+# IUOS industrial orchestration overlay for upstream DeepSeek Harness (--profile sdk).
+- id: agent-instructions
+  disabled: true
+
+- id: system-prompt
+  config:
+    personaPrefix: 你是 IUOS（工业泛在操作系统）的工业智能编排助手，由 {{model}} 驱动。
+
+# Disable non-industrial general/coding/web/OS tools so the LLM only uses MCP + SOP skills.
+- id: plan-mode
+  disabled: true
+- id: tool-bash
+  disabled: true
+- id: tool-pwsh
+  disabled: true
+- id: tool-jobs
+  disabled: true
+- id: tool-fs
+  disabled: true
+- id: tool-fs-search
+  disabled: true
+- id: tool-working-directory
+  disabled: true
+- id: tool-web
+  disabled: true
+- id: tool-plugin-manager
+  disabled: true
+- id: tool-subagent
+  disabled: true
+- id: tool-subagent-fork
+  disabled: true
+- id: tool-subagent-control
+  disabled: true
+- id: tool-workflow
+  disabled: true
+- id: tool-todo
+  disabled: true
+- id: tool-goal
+  disabled: true
+- id: tool-schedule
+  disabled: true
+- id: tool-ask-user
+  disabled: true
+- id: present
+  disabled: true
+- id: mcp-resources
+  disabled: true
+
+- id: skill-filesystem
+  name: '@deepseek-ai/dsh-skill-filesystem'
+  disabled: false
+  config:
+    providerName: iuos-filesystem
+    includeDefaultRoots: false
+    customSkillDirs:
+      - dsh/skills
+
+- insert:
+    - id: mcp-iuos
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: iuos
+        transport: streamable-http
+        url: !!js "process.env.IUOS_MCP_URL || 'http://127.0.0.1:8000/mcp'"
+        toolCallTimeoutMs: 120000
+        failOnStartupError: false
+        reconnect:
+          enabled: true
+    - id: iuos-context
+      name: ./plugins/iuos-context/index.mjs

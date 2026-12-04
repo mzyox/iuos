@@ -1,0 +1,25 @@
+{
+  "plant_namespace": "plant.example.automotive",
+  "snapshot_id": "example-hybrid-1",
+  "idempotency_key": "inventory_reservation-request-1",
+  "expected_revisions": {
+    "order:ORDER-A": "1",
+    "inventory:WHS/primer/LOT-17": "2"
+  },
+  "target": "inventory_reservation",
+  "payload": {
+    "operation_id": "paint",
+    "unit_id": "VIN-01",
+    "operation_instance_id": "VIN-01-paint",
+    "route_version": "r1",
+    "visit_index": 1,
+    "order_id": "ORDER-A",
+    "quantity": 1,
+    "demand_id": "D1",
+    "material_row_id": "ROW1",
+    "material_id": "primer",
+    "warehouse_id": "WHS",
+    "lot_id": "LOT-17",
+    "stock_uom": "ml"
+  }
+}

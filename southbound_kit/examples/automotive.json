@@ -1,0 +1,394 @@
+{
+  "plant": {
+    "plant_namespace": "plant.example.automotive",
+    "plant_timezone": "Asia/Shanghai",
+    "shift_start": "2026-12-03T08:00:00+08:00",
+    "horizon_s": 7200,
+    "planning_model": "flow_sequence",
+    "capacity_semantics": "concurrent_v2"
+  },
+  "resources": [
+    {
+      "resource_id": "W1",
+      "dimension": "equipment",
+      "role": "weld",
+      "capabilities": [
+        "weld"
+      ],
+      "capacity": 1,
+      "state": "idle",
+      "layout": {
+        "zone": "weld",
+        "stage_order": 0,
+        "lane_index": 0,
+        "upstream_ids": [],
+        "downstream_ids": [
+          "WBS"
+        ]
+      },
+      "shift_quota": 48
+    },
+    {
+      "resource_id": "W2",
+      "dimension": "equipment",
+      "role": "weld",
+      "capabilities": [
+        "weld"
+      ],
+      "capacity": 1,
+      "state": "idle",
+      "layout": {
+        "zone": "weld",
+        "stage_order": 0,
+        "lane_index": 1,
+        "upstream_ids": [],
+        "downstream_ids": [
+          "WBS"
+        ]
+      },
+      "shift_quota": 48
+    },
+    {
+      "resource_id": "P1",
+      "dimension": "equipment",
+      "role": "paint",
+      "capabilities": [
+        "paint"
+      ],
+      "capacity": 1,
+      "state": "idle",
+      "layout": {
+        "zone": "paint",
+        "stage_order": 1,
+        "lane_index": 0,
+        "upstream_ids": [
+          "WBS"
+        ],
+        "downstream_ids": [
+          "PBS"
+        ]
+      },
+      "shift_quota": 48
+    },
+    {
+      "resource_id": "A1",
+      "dimension": "equipment",
+      "role": "assembly",
+      "capabilities": [
+        "assembly"
+      ],
+      "capacity": 1,
+      "state": "idle",
+      "layout": {
+        "zone": "assembly",
+        "stage_order": 2,
+        "lane_index": 0,
+        "upstream_ids": [
+          "PBS"
+        ],
+        "downstream_ids": []
+      },
+      "shift_quota": 48
+    },
+    {
+      "resource_id": "A2",
+      "dimension": "equipment",
+      "role": "assembly",
+      "capabilities": [
+        "assembly"
+      ],
+      "capacity": 1,
+      "state": "idle",
+      "layout": {
+        "zone": "assembly",
+        "stage_order": 2,
+        "lane_index": 1,
+        "upstream_ids": [
+          "PBS"
+        ],
+        "downstream_ids": []
+      },
+      "shift_quota": 48
+    }
+  ],
+  "buffers": [
+    {
+      "buffer_id": "WBS",
+      "upstream_ids": [
+        "W1",
+        "W2"
+      ],
+      "downstream_ids": [
+        "P1"
+      ],
+      "capacity": 8,
+      "min_lag_s": 90,
+      "occupants": [
+        "VIN-01"
+      ],
+      "initial_occupancy": 1,
+      "kind": "multi_lane",
+      "lanes": [
+        {
+          "lane_id": "L1",
+          "capacity": 4,
+          "units": [
+            {
+              "unit_id": "VIN-01",
+              "position_index": 0,
+              "entered_at": "2026-12-03T08:00:00+08:00"
+            }
+          ]
+        },
+        {
+          "lane_id": "L2",
+          "capacity": 4,
+          "units": []
+        }
+      ],
+      "resequence_policy": {
+        "allow_resequence": true,
+        "max_swap_window": 2
+      }
+    },
+    {
+      "buffer_id": "PBS",
+      "upstream_ids": [
+        "P1"
+      ],
+      "downstream_ids": [
+        "A1",
+        "A2"
+      ],
+      "capacity": 5,
+      "min_lag_s": 75,
+      "occupants": [],
+      "initial_occupancy": 0,
+      "kind": "fifo_lane",
+      "lanes": [
+        {
+          "lane_id": "L1",
+          "capacity": 5,
+          "units": []
+        }
+      ],
+      "resequence_policy": {
+        "allow_resequence": false,
+        "max_swap_window": 0
+      }
+    }
+  ],
+  "orders": [
+    {
+      "order_id": "ORDER-A",
+      "due_s": 4800,
+      "due_at": "2026-12-03T09:20:00+08:00",
+      "quantity": 2,
+      "tardiness_weight": 2
+    }
+  ],
+  "units": [
+    {
+      "unit_id": "VIN-01",
+      "order_id": "ORDER-A",
+      "route": [
+        "paint",
+        "assembly"
+      ],
+      "attributes": {
+        "color": "blue",
+        "body": "SUV"
+      },
+      "options": [
+        "glass-roof"
+      ],
+      "initial_state": "white_body",
+      "unit_kind": "primary",
+      "status": "normal",
+      "parent_unit_id": null,
+      "current_position": {
+        "kind": "buffer",
+        "ref_id": "WBS",
+        "lane_id": "L1",
+        "position_index": 0
+      },
+      "position_revision": 0
+    },
+    {
+      "unit_id": "VIN-02",
+      "order_id": "ORDER-A",
+      "route": [
+        "weld",
+        "paint",
+        "assembly"
+      ],
+      "attributes": {
+        "color": "white",
+        "body": "sedan"
+      },
+      "options": [],
+      "initial_state": "raw",
+      "unit_kind": "primary",
+      "status": "normal",
+      "parent_unit_id": null,
+      "current_position": null,
+      "position_revision": 0
+    }
+  ],
+  "processes": {
+    "operations": [
+      {
+        "operation_id": "weld",
+        "predecessor_ids": [],
+        "duration_s": 60,
+        "min_lag_s": 0,
+        "required_roles": [
+          "weld"
+        ],
+        "required_capabilities": [
+          "weld"
+        ],
+        "parameters": {}
+      },
+      {
+        "operation_id": "paint",
+        "predecessor_ids": [
+          "weld"
+        ],
+        "duration_s": 120,
+        "min_lag_s": 0,
+        "required_roles": [
+          "paint"
+        ],
+        "required_capabilities": [
+          "paint"
+        ],
+        "parameters": {}
+      },
+      {
+        "operation_id": "assembly",
+        "predecessor_ids": [
+          "paint"
+        ],
+        "duration_s": 90,
+        "min_lag_s": 0,
+        "required_roles": [
+          "assembly"
+        ],
+        "required_capabilities": [
+          "assembly"
+        ],
+        "parameters": {}
+      }
+    ],
+    "sequence_setup": {
+      "paint": {
+        "white": {
+          "blue": {
+            "duration_s": 75,
+            "cost": 10
+          }
+        }
+      }
+    },
+    "run_length_bounds": {
+      "P1": {
+        "minimum": 1,
+        "maximum": 4
+      }
+    },
+    "sliding_window_caps": [
+      {
+        "option": "glass-roof",
+        "window": 5,
+        "limit": 2
+      }
+    ]
+  },
+  "materials": {
+    "requirements": [
+      {
+        "operation_id": "assembly",
+        "quantity": 1,
+        "consume_at": "start",
+        "item_id": "ROOF",
+        "demand_id": "d-0",
+        "allowed_warehouse_ids": [
+          "line-side"
+        ],
+        "stock_uom": "ea",
+        "gross_quantity": 1,
+        "satisfied_quantity": 0,
+        "option_code": "glass-roof"
+      }
+    ],
+    "supplies": [
+      {
+        "available_s": 600,
+        "source_doc": "ASN-01",
+        "item_id": "ROOF",
+        "warehouse_id": "line-side",
+        "supply_id": "JIS-01",
+        "stock_uom": "ea",
+        "on_hand": 0,
+        "incoming_quantity": 1,
+        "warehouse_kind": "source",
+        "reserved": 0,
+        "blocked": 0,
+        "issued_unconsumed": 0,
+        "available": 1,
+        "available_at": "2026-12-03T08:10:00+08:00"
+      }
+    ]
+  },
+  "schedules": [],
+  "executions": [],
+  "telemetry": [
+    {
+      "resource_id": "W1",
+      "observed_at": "2026-12-03T08:00:00+08:00",
+      "state": "idle",
+      "cycle_elapsed_s": 0,
+      "metrics": {
+        "power_kw": 2.25
+      },
+      "alarm_code": 0,
+      "source": "automotive_emitter",
+      "evidence_kind": "confirmed"
+    }
+  ],
+  "control": [],
+  "revisions": {
+    "schedule:ORDER-A": "s0",
+    "execution:ORDER-A": "e0",
+    "inventory:stock": "i0"
+  },
+  "conformance": {
+    "schedule": {
+      "allocation_id": "acceptance-draft",
+      "order_id": "ORDER-A",
+      "operation_id": "weld",
+      "resource_ids": [
+        "W1"
+      ],
+      "starts_at": "2026-12-03T08:00:00+08:00",
+      "ends_at": "2026-12-03T08:02:00+08:00",
+      "quantity": 1,
+      "unit_id": "VIN-02"
+    }
+  },
+  "protocol_version": "1.0",
+  "schema_version": "1.0",
+  "snapshot_id": "example-automotive",
+  "plant_namespace": "plant.example.automotive",
+  "captured_at": "2026-12-03T08:00:00+08:00",
+  "as_of": "2026-12-03T08:00:00+08:00",
+  "consistency": "revision_checked",
+  "event_watermarks": {
+    "telemetry": 1,
+    "mes": 1,
+    "wms": 1
+  },
+  "assemblies": [],
+  "pending_transactions": []
+}

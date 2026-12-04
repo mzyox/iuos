@@ -1,0 +1,9 @@
+{
+  "attributes": {"W": "body", "P": "color", "A": "model"},
+  "positions": {"raw": ["W", "P", "A"], "white": ["P", "A"], "painted": ["A"]},
+  "units": "vehicles",
+  "capabilities": "bodies",
+  "run_bounds": "paint_run",
+  "caps": "assembly_windows",
+  "intake": "paint_intake"
+}

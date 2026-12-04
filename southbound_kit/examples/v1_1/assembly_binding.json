@@ -1,0 +1,26 @@
+{
+  "plant_namespace": "plant.example.automotive",
+  "snapshot_id": "example-hybrid-1",
+  "idempotency_key": "assembly_binding-request-1",
+  "expected_revisions": {
+    "order:ORDER-A": "1",
+    "assembly:VIN-01-assembly/left": "2",
+    "unit:door-A": "3",
+    "unit:door-B": "4"
+  },
+  "target": "assembly_binding",
+  "payload": {
+    "operation_id": "assembly",
+    "unit_id": "VIN-01",
+    "operation_instance_id": "VIN-01-assembly",
+    "route_version": "r1",
+    "visit_index": 1,
+    "order_id": "ORDER-A",
+    "quantity": 1,
+    "slot_id": "left",
+    "new_child_unit_id": "door-A",
+    "compatible_family": "door",
+    "previous_child_unit_id": "door-B",
+    "binding_policy": "soft"
+  }
+}

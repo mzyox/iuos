@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "iuos_mes"
+license = "MIT"
+license-files = ["LICENSE"]
+version = "1.0.0"
+description = "ERPNext dispatch execution reporting"
+requires-python = ">=3.13"
+
+[tool.setuptools.package-data]
+iuos_mes = ["*.txt", "public/js/*.js"]

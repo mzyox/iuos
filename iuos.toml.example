@@ -1,0 +1,62 @@
+[runtime]
+plant_namespace = "plant.default.automotive"
+host = "127.0.0.1"
+port = 8000
+state_dir = ".tmp/state"
+ring0_dll = "crates/iuos-ring0/target/release/iuos_ring0.dll"
+max_spindle_temp_c = 78.0
+shift_start = "08:00"
+timezone = "UTC"  # IANA plant timezone, e.g. "Asia/Shanghai"
+# For automotive planning, enable the model and set the ERPNext and frePPle URLs below.
+# The active shift calendar is maintained in ERPNext.
+# planning_model = "automotive-sequence"
+# connections_file = ".tmp/native/connections.json"
+# compose_override = "deploy/compose.override.yml"
+# compose_env_file = "deploy/.env"
+
+# To use protocol v1 instead of native connections, set runtime.planning_model
+# to discrete_job_shop or flow_sequence and uncomment [southbound] below.
+# Store the same private link key (at least 32 bytes) at both workstations.
+# The out-of-band approval token is a separate credential.
+# [southbound]
+# adapter_url = "http://127.0.0.1:8901"
+# dispatch_key_env = "IUOS_SOUTHBOUND_DISPATCH_KEY"
+# poll_stale_seconds = 10
+# validation_probe = false
+
+# The kernel starts dsh --profile sdk over stdio using dsh/cordis.patch.yml.
+
+# For a physical machine with a legacy SCADA tag prefix and a canonical
+# ERPNext/frePPLe workstation ID, specify its verified one-to-one binding.
+# [resource_aliases]
+# "native-mill-east" = "mill-east"
+
+[erpnext]
+base_url = "http://127.0.0.1:18080"
+api_key_env = "IUOS_ERPNEXT_API_KEY"
+api_secret_env = "IUOS_ERPNEXT_API_SECRET"
+site_host = "frontend"
+# For Job Card Datetime fields, set the ERPNext site timezone if it differs from runtime.timezone.
+# timezone = "UTC"
+# Enable after seeding installs the IUOS Work Order fields.
+# custom_order_fields = true
+
+[frepple]
+base_url = "http://127.0.0.1:8085"
+username_env = "IUOS_FREPPLE_USER"
+password_env = "IUOS_FREPPLE_PASSWORD"
+
+[fuxa]
+base_url = "http://127.0.0.1:1881"
+poll_stale_seconds = 10.0
+
+[openplc]
+base_url = "https://127.0.0.1:8443"
+modbus_host = "127.0.0.1"
+modbus_port = 1502
+verify_tls = false
+username_env = "IUOS_OPENPLC_USER"
+password_env = "IUOS_OPENPLC_PASSWORD"
+# resource_id = "plc"
+# resource_ids = ["mill-east", "mill-west"]  # IDs sharing one controller
+# compiler_command = ["python", "deploy/bootstrap/compile_openplc.py", ".tmp/strucpp"]

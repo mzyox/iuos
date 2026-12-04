@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "iuos"
+description = "Production scheduling, independent plan verification and operator-approved industrial integration"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = ["ortools", "z3-solver"]
+
+[tool.setuptools]
+package-dir = {iuos = "kernel/iuos", twin_hub = "twin_hub", southbound_kit = "southbound_kit", southbound_bridge = "southbound_bridge"}
+
+[tool.setuptools.packages.find]
+where = ["kernel", "."]
+include = ["iuos", "iuos.*", "twin_hub", "twin_hub.*", "southbound_bridge", "southbound_kit", "southbound_kit.mock_receiver"]
+exclude = ["*.__pycache__"]
+
+[tool.setuptools.package-data]
+southbound_kit = ["schemas/*.json", "examples/*.json", "examples/v1_1/*.json"]
+"southbound_kit.mock_receiver" = ["*.html", "*.js", "*.css"]
+
+[tool.setuptools.data-files]
+"share/iuos/scenarios" = ["deploy/scenarios/flow_columns.json", "deploy/scenarios/shift_protocol.json"]

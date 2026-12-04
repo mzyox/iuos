@@ -1,0 +1,36 @@
+"""Port for the in-process Ring-0 security boundary."""
+
+from typing import Iterable, Protocol
+
+from iuos.domain import AuditEntry, LeaseGrant
+
+
+class Ring0Port(Protocol):
+    def acquire_leases(self, holder_id: str, resource_ids: Iterable[str], ttl_seconds: int) -> LeaseGrant: ...
+
+    def release_leases(self, holder_id: str, epoch: int) -> bool: ...
+
+    def lease_status(self) -> tuple[LeaseGrant, ...]: ...
+
+    def mint_token(self, approval_id: str, change_digest: str, cert_id: str, epoch: int, expires_at_unix: int) -> str: ...
+
+    def verify_and_consume_token(
+        self, token: str, approval_id: str, change_digest: str, cert_id: str, epoch: int, expires_at_unix: int,
+        *, lease_epoch: int | None = None,
+    ) -> bool:
+        """Return true on consumption or raise on rejection."""
+        ...
+
+    def append_audit(self, actor: str, action: str, subject_id: str, payload_digest: str) -> AuditEntry: ...
+
+    def prepare_audit(self, actor: str, action: str, subject_id: str, payload_digest: str) -> AuditEntry: ...
+
+    def extend_audit(self, entries: Iterable[AuditEntry]) -> None: ...
+
+    def list_audit(self, limit: int | None = None) -> tuple[AuditEntry, ...]:
+        """Return the most recent entries in ascending sequence order."""
+        ...
+
+    def verify_audit_chain(self) -> bool: ...
+
+    def close(self) -> None: ...

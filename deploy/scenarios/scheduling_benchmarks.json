@@ -1,0 +1,162 @@
+{
+  "plant_namespace": "plant.benchmark",
+  "shift_started_at": "2026-12-01T08:00:00+00:00",
+  "suite_limit_s": 15,
+  "job_inputs": {
+    "converging": {
+      "resources": {
+        "sorter": {"skill": "grading"}, "flasher": {"skill": "firmware"},
+        "pot-low": {"skill": "dispense", "power_kw": 36}, "pot-high": {"skill": "dispense", "power_kw": 108},
+        "tester": {"skill": "insulation"}
+      },
+      "processes": {"route": [
+        {"id": "sort", "skill": "grading", "duration_s": 6},
+        {"id": "flash", "skill": "firmware", "duration_s": 8},
+        {"id": "pour", "skill": "dispense", "duration_s": 8, "after": ["sort", "flash"]},
+        {"id": "test", "skill": "insulation", "duration_s": 4, "after": ["pour"], "lag_s": 15}
+      ]}
+    },
+    "wip": {
+      "resources": {"dispenser": {"skill": "fill"}, "tester": {"skill": "inspect"}},
+      "processes": {
+        "opening": [{"id": "test", "skill": "inspect", "duration_s": 5}],
+        "route": [{"id": "fill", "skill": "fill", "duration_s": 10},
+                  {"id": "test", "skill": "inspect", "duration_s": 5, "after": ["fill"], "lag_s": 7}]
+      }
+    },
+    "outage": {
+      "resources": {"primary": {"skill": "dispense"}, "spare": {"skill": "dispense"}, "mill": {"skill": "cut"}},
+      "processes": {"route": [{"id": "pour", "skill": "dispense", "duration_s": 10}]}
+    },
+    "single": {
+      "resources": {"press": {"skill": "press"}},
+      "processes": {"route": [{"id": "press", "skill": "press", "duration_s": 10}]}
+    }
+  },
+  "flow_input": {
+    "plant_namespace": "plant.benchmark.flow", "date": "2026-12-01", "shift_start": "08:00",
+    "timezone": "UTC", "horizon_s": 120,
+    "vehicles": [
+      {"id": "u1", "order": "mix", "initial": "raw", "body": "base", "color": "red", "model": "std", "options": ["pack"]},
+      {"id": "u2", "order": "mix", "initial": "raw", "body": "base", "color": "red", "model": "std", "options": []},
+      {"id": "u3", "order": "mix", "initial": "raw", "body": "base", "color": "blue", "model": "std", "options": ["pack"]},
+      {"id": "u4", "order": "mix", "initial": "raw", "body": "base", "color": "blue", "model": "std", "options": []}
+    ],
+    "lines": {
+      "W1": {"stage": "W", "cycle_s": 3, "capacity": 4, "initial_setup": "base", "bodies": ["base"], "max_run": 4},
+      "P": {"stage": "P", "cycle_s": 4, "capacity": 4, "initial_setup": "red"},
+      "A": {"stage": "A", "cycle_s": 5, "capacity": 4, "initial_setup": "std"}
+    },
+    "setup": {
+      "W": {"base": {"base": {"seconds": 0, "cost": 0}}},
+      "P": {
+        "red": {"red": {"seconds": 0, "cost": 0}, "blue": {"seconds": 2, "cost": 3}},
+        "blue": {"red": {"seconds": 4, "cost": 5}, "blue": {"seconds": 0, "cost": 0}}
+      },
+      "A": {"std": {"std": {"seconds": 0, "cost": 0}}}
+    },
+    "transport_s": {"WP": 1, "PA": 2}, "buffers": {"WP": {"capacity": 2}, "PA": {"capacity": 2}},
+    "paint_intake": {"window_s": 5, "limit": 2}, "paint_run": {"minimum": 2, "maximum": 2},
+    "assembly_windows": [{"option": "pack", "window": 2, "limit": 1}],
+    "materials": {
+      "requirements": [{"item": "pack", "option": "pack", "quantity": 1, "stage": "A", "consume_at": "start"}],
+      "supplies": [
+        {"id": "opening", "item": "pack", "available_at": "08:00:00", "available_s": 0, "quantity": 1, "source_doc": "opening"},
+        {"id": "inbound", "item": "pack", "available_at": "08:00:30", "available_s": 30, "quantity": 1, "source_doc": "receipt"}
+      ]
+    }
+  },
+  "cases": {
+    "discrete_converging_dag_soak_buffer": {
+      "input": "converging", "strategy": "discrete_job_shop", "objective": "makespan_energy", "limit_s": 3, "horizon_s": 120,
+      "orders": [{"id": "first", "due_s": 100}, {"id": "second", "due_s": 100}],
+      "buffers": [{"buffer_id": "soak", "upstream": "pour", "downstream": "test", "capacity": 1}],
+      "demand": [
+        {"order_id": "first", "operation_id": "pour", "item": "resin", "quantity": 1},
+        {"order_id": "second", "operation_id": "pour", "item": "resin", "quantity": 1}
+      ],
+      "supply": [{"id": "opening", "item": "resin", "available_s": 0, "quantity": 1},
+                 {"id": "inbound", "item": "resin", "available_s": 35, "quantity": 1}],
+      "covers": ["operation_dag", "precedence", "min_lag", "finite_buffer", "time_phased_material"],
+      "bound": "The second resin arrival at 35 leaves 8 + 15 + 4 seconds. Two 8-second pours at 36 kW cost 16 centi-kWh. The combined score is 62 * 100 + 16 * 60.",
+      "metrics": {"makespan_s": 62, "objective_score": 7160}
+    },
+    "discrete_rolling_three_state_ledger": {
+      "input": "wip", "strategy": "discrete_job_shop", "objective": "makespan", "limit_s": 3, "horizon_s": 80,
+      "orders": [{"id": "wip", "due_s": 70, "process": "opening"}, {"id": "fresh", "due_s": 70}],
+      "as_of_s": 16,
+      "events": [
+        {"order": "wip", "operation": "test", "resource": "tester", "state": "completed", "planned_s": [0, 5], "actual_s": [5, 10]},
+        {"order": "fresh", "operation": "fill", "resource": "dispenser", "state": "running", "planned_s": [8, 18], "actual_s": [12]},
+        {"order": "fresh", "operation": "test", "resource": "tester", "state": "scheduled", "planned_s": [25, 30]}
+      ],
+      "buffers": [{"buffer_id": "rack", "upstream": "fill", "downstream": "test", "capacity": 1, "initial_occupancy": 1}],
+      "demand": [
+        {"order_id": "wip", "operation_id": "test", "item": "kit", "quantity": 1},
+        {"order_id": "fresh", "operation_id": "fill", "item": "kit", "quantity": 1},
+        {"order_id": "fresh", "operation_id": "test", "item": "kit", "quantity": 1}
+      ],
+      "supply": [{"id": "opening", "item": "kit", "available_s": 0, "quantity": 2},
+                 {"id": "inbound", "item": "kit", "available_s": 32, "quantity": 1}],
+      "covers": ["execution_locks", "finite_buffer", "time_phased_material", "min_lag"],
+      "bound": "The last kit arrives at 32 and testing takes 5 seconds. The remaining makespan at as_of 16 is 21 seconds.",
+      "metrics": {"makespan_s": 21, "objective_score": 21}
+    },
+    "discrete_outage_detour_and_plc_standby": {
+      "input": "outage", "strategy": "discrete_job_shop", "objective": "makespan", "limit_s": 3, "horizon_s": 90,
+      "orders": [{"id": "detour", "due_s": 50}], "plc_project": ["primary", "spare"],
+      "temperature_c": {"primary": 89}, "outage": ["spare", 0, 9],
+      "covers": ["unavailable_windows", "resource_assignment"], "metrics": {"makespan_s": 19, "objective_score": 19}
+    },
+    "discrete_infeasible_conflict_and_thresholds": {
+      "input": "single", "strategy": "discrete_job_shop", "objective": "makespan", "limit_s": 3, "horizon_s": 100,
+      "orders": [{"id": "due", "due_s": 30}], "outage": ["press", 32, 42],
+      "demand": [{"order_id": "due", "operation_id": "press", "item": "resin", "quantity": 1}],
+      "supply": [{"id": "inbound", "item": "resin", "available_s": 35, "quantity": 1}],
+      "threshold_s": 52, "covers": ["unavailable_windows", "time_phased_material", "hard_deadline"],
+      "metrics": {"makespan_s": 52, "objective_score": 52}
+    },
+    "discrete_weighted_soft_tardiness": {
+      "input": "single", "strategy": "discrete_job_shop", "objective": "makespan", "allow_tardiness": true,
+      "limit_s": 3, "horizon_s": 60,
+      "orders": [{"id": "standard", "due_s": 10, "weight": 1}, {"id": "priority", "due_s": 10, "weight": 5}],
+      "bound": "One machine must finish the two 10-second tasks at or after 10 and 20. Giving the first slot to the heavier order achieves the lower bound of 10 weighted seconds.",
+      "covers": ["soft_deadline", "resource_non_overlap"],
+      "metrics": {"makespan_s": 20, "objective_score": 20, "total_tardiness_s": 10}
+    },
+    "flow_high_mix_sequence_window_buffer": {
+      "strategy": "flow_sequence", "objective": "makespan", "limit_s": 3,
+      "orders": [{"id": "mix", "quantity": 4, "due_s": 90}],
+      "bound": "The second pack arrives at 30. Assembly takes 5 seconds. Two colour runs require at least one setup at cost 3. The score is 35 * 21 + 3.",
+      "covers": ["sequence_setup", "run_length_bounds", "sliding_window_caps", "min_lag", "finite_buffer", "time_phased_material"],
+      "metrics": {"makespan_s": 35, "total_cost": 3, "objective_score": 738}
+    },
+    "flow_rolling_locked_actuals_and_tardiness": {
+      "strategy": "flow_sequence", "objective": "makespan", "limit_s": 3, "as_of_s": 5,
+      "events": [
+        {"order": "mix", "operation": "W/u1", "unit": "u1", "resource": "W1", "state": "completed",
+         "planned_s": [1, 4], "actual_s": [0, 3]},
+        {"order": "mix", "operation": "W/u2", "unit": "u2", "resource": "W1", "state": "running",
+         "planned_s": [3, 6], "actual_s": [4]}
+      ],
+      "orders": [{"id": "mix", "quantity": 4, "due_s": 30, "tardiness_weight": 2}],
+      "outage": ["A", 8, 20], "allow_tardiness": true, "tardiness_s": {"mix": 10},
+      "bound": "The first unit cannot assemble before 8. After maintenance ends at 20, four 5-second assemblies finish at 40. Weighted lateness is 20, with score 20 * 121 * 21 + 40 * 21 + 3.",
+      "covers": ["execution_locks", "unavailable_windows", "soft_deadline"],
+      "metrics": {"makespan_s": 40, "total_cost": 3, "total_tardiness_s": 20, "objective_score": 51663}
+    },
+    "coverage_fail_closed_matrix": {
+      "limit_s": 3,
+      "matrix": [
+        {"source": "discrete_weighted_soft_tardiness", "strategy": "discrete_job_shop", "input": "parameter", "kind": "sequence_setup", "object_id": "press"},
+        {"source": "discrete_weighted_soft_tardiness", "strategy": "discrete_job_shop", "input": "parameter", "kind": "sliding_window_caps", "object_id": "press"},
+        {"source": "discrete_weighted_soft_tardiness", "strategy": "discrete_job_shop", "input": "parameter", "kind": "run_length_bounds", "object_id": "press"},
+        {"source": "discrete_weighted_soft_tardiness", "strategy": "discrete_job_shop", "input": "parameter", "kind": "max_wait_s", "object_id": "press"},
+        {"source": "flow_high_mix_sequence_window_buffer", "strategy": "flow_sequence", "input": "mixed", "kind": "mixed_input", "object_id": "plant.benchmark.flow"},
+        {"source": "flow_high_mix_sequence_window_buffer", "strategy": "auto", "input": "mixed", "kind": "mixed_input", "object_id": "plant.benchmark.flow"},
+        {"source": "flow_high_mix_sequence_window_buffer", "strategy": "flow_sequence", "input": "descriptor", "kind": "die_lifetime", "object_id": "die-8"},
+        {"source": "discrete_weighted_soft_tardiness", "strategy": "auto", "input": "descriptor", "kind": "oven_gradient", "object_id": "oven-2"}
+      ]
+    }
+  }
+}

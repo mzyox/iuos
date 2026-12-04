@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="iuos-spindle-limit" content="78">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src __IUOS_UI_HASH__; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>IUOS · 工业泛在操作系统</title>
+  <style>/* IUOS_STYLES */</style>
+</head>
+<body data-icon="__IUOS_ICON_URI__">
+  <div id="boot-overlay" role="button" tabindex="0" aria-label="跳过入场动画">
+    <div class="boot-content">
+      <div class="boot-dial">
+        <svg width="192" height="192" viewBox="0 0 192 192" aria-hidden="true">
+          <defs><linearGradient id="orbit-gradient" x1="0%" y1="80%" x2="100%" y2="10%">
+            <stop offset="0%" stop-color="#176d64"/><stop offset="57%" stop-color="#289e8f"/><stop offset="100%" stop-color="#6be0d0"/>
+          </linearGradient></defs>
+          <circle cx="96" cy="96" r="86" class="dial-reference"/>
+          <path d="M96 6v7 M186 96h-7 M96 186v-7 M6 96h7" class="dial-ticks"/>
+          <circle cx="96" cy="96" r="64" class="dial-inner"/>
+          <circle cx="96" cy="96" r="76" class="dial-track"/>
+          <circle cx="96" cy="96" r="76" pathLength="100" class="dial-arc" stroke="url(#orbit-gradient)" transform="rotate(-90 96 96)"/>
+          <circle cx="96" cy="20" r="3" class="dial-tip"/>
+        </svg>
+        <div class="boot-pedestal"><img id="boot-icon" width="52" height="52" alt="" draggable="false"></div>
+      </div>
+      <p class="boot-title">IUOS</p>
+      <p class="boot-subtitle">工业泛在操作系统</p>
+      <ol class="boot-rail" aria-label="架构层">
+        <li><span>L1</span> 统一接入</li><li><span>L2</span> 确定性内核</li><li><span>L3</span> 领域插件</li>
+        <li><span>L4</span> 智能编排</li><li><span>L5</span> 协同演进</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="shell" id="shell" inert>
+    <aside class="sidebar" id="sidebar" aria-label="工作区与会话">
+      <header class="column-header sidebar-head">
+        <!-- icon:folder -->
+        <span id="workspace-path"></span>
+        <button type="button" class="icon-button" data-action="sidebar" aria-label="收起侧栏" title="收起侧栏 (Ctrl+B)"><!-- icon:panelLeftClose --></button>
+      </header>
+      <div id="sidebar-body" class="sidebar-body"></div>
+      <footer class="sidebar-footer">
+        <button type="button" id="model-card" class="model-card" data-action="model" aria-haspopup="dialog"></button>
+        <div class="footer-actions">
+          <button type="button" class="quiet-button" data-action="boot"><!-- icon:rotateCcw -->入场动画</button>
+          <button type="button" class="quiet-button" data-action="theme" id="theme-button"><!-- icon:sun -->浅色</button>
+        </div>
+      </footer>
+    </aside>
+
+    <main class="workspace" id="workspace">
+      <header class="column-header topbar">
+        <button type="button" class="icon-button" id="expand-sidebar" data-action="sidebar" aria-label="展开侧栏" title="展开侧栏 (Ctrl+B)" hidden><!-- icon:panelLeftOpen --></button>
+        <h1 id="view-title">协同工作台</h1>
+        <div class="top-actions">
+          <button type="button" id="health" class="status-button" data-action="resources" aria-label="查看厂区状态"></button>
+          <button type="button" class="status-button pending" id="pending" data-action="queue" aria-haspopup="dialog">待审批 <span id="pending-count">—</span></button>
+          <button type="button" class="status-button key-button" data-action="commands" title="命令面板" aria-label="命令面板 (Ctrl+K)" aria-haspopup="dialog"><!-- icon:command --><kbd>Ctrl+K</kbd></button>
+          <button type="button" class="status-button" data-action="inspector" id="inspect-button" aria-controls="inspector" aria-expanded="false" title="检视器 (Ctrl+J)"><!-- icon:panelRightOpen -->检视器</button>
+        </div>
+      </header>
+
+      <section id="workbench" class="workbench is-home" aria-label="会话">
+        <div id="chat-body" class="chat-body" tabindex="0" aria-label="会话消息"></div>
+        <form id="chat-form" class="composer-wrap">
+          <p id="model-notice" class="notice" hidden>发送消息前，请先配置模型密钥。<button type="button" data-action="model">模型与端点设置</button></p>
+          <div class="composer">
+            <textarea id="chat-input" name="text" rows="1" aria-label="消息" placeholder="输入消息，或描述要处理的厂区任务"></textarea>
+            <div class="composer-footer">
+              <button type="submit" id="send" class="primary send" title="发送 (Enter)" aria-label="发送消息"><!-- icon:arrowUp --></button>
+              <button type="button" id="stop-chat" class="send stop-chat" data-action="stop-chat" title="停止生成" aria-label="停止生成" hidden><!-- icon:square --></button>
+            </div>
+          </div>
+          <p id="chat-error" class="feedback" role="status" hidden></p>
+        </form>
+      </section>
+
+      <section id="adapters-view" class="module-view" hidden>
+        <header class="view-heading"><h2>接入层适配器 <small>· L1 存量工业软件</small></h2>
+          <button type="button" data-action="refresh" id="refresh"><!-- icon:refresh -->刷新状态</button></header>
+        <div id="adapter-cards"></div>
+      </section>
+      <section id="skills-view" class="module-view skills-view" aria-label="技能与工具库" hidden></section>
+      <section id="twin-view" class="module-view twin-view" aria-label="产线数字孪生" hidden></section>
+    </main>
+
+    <aside id="inspector" class="inspector" aria-label="检视器" hidden>
+      <div id="resize" class="resize" role="separator" aria-label="检视器宽度" aria-orientation="vertical"
+        aria-valuemin="24" aria-valuemax="55" aria-valuenow="36" tabindex="0"></div>
+      <header class="column-header inspector-head">
+        <nav aria-label="检视器视图">
+          <button type="button" data-action="reasoning" aria-pressed="true">推理轨迹</button>
+          <button type="button" data-action="resources" aria-pressed="false">6R 与遥测</button>
+          <button type="button" data-action="operations" aria-pressed="false">产线作业</button>
+          <button type="button" data-action="reports" aria-pressed="false">排程证据</button>
+          <button type="button" data-action="audit" aria-pressed="false">Ring-0 审计</button>
+        </nav>
+        <button type="button" class="icon-button" data-action="inspector" aria-label="关闭检视器" title="关闭检视器 (Ctrl+J)"><!-- icon:x --></button>
+      </header>
+      <div id="inspector-body" class="inspector-body"></div>
+    </aside>
+  </div>
+
+  <dialog id="approvals" aria-labelledby="approval-title">
+    <button type="button" class="icon-button close" data-action="close" aria-label="关闭审批" autofocus><!-- icon:x --></button>
+    <div id="approval-body"></div>
+  </dialog>
+  <dialog id="model-modal" aria-labelledby="model-title"></dialog>
+  <dialog id="command-modal" aria-labelledby="command-title">
+    <button type="button" class="icon-button close" data-action="close" aria-label="关闭命令面板"><!-- icon:x --></button>
+    <h2 id="command-title">命令面板</h2>
+    <input type="search" id="command-search" placeholder="搜索命令…" aria-label="搜索命令" autofocus>
+    <div id="command-results"></div>
+  </dialog>
+  <!-- IUOS_BOOT -->
+  <script type="module">/* IUOS_SCRIPT */</script>
+</body>
+</html>

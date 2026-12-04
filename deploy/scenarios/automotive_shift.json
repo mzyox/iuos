@@ -1,0 +1,454 @@
+{
+  "planning_model": "automotive-sequence",
+  "plant_namespace": "plant.default.automotive",
+  "name": "汽车混流三车间协同排产 · 合成班次",
+  "data_provenance": "全部为合成数据，用于验证模型与软件接口。",
+  "date": "2026-12-02",
+  "timezone": "Asia/Shanghai",
+  "shift_start": "08:00:00",
+  "horizon_s": 5400,
+  "orders": [
+    {
+      "id": "SO-01",
+      "due_s": 2100,
+      "quantity": 4
+    },
+    {
+      "id": "SO-02",
+      "due_s": 3000,
+      "quantity": 5
+    },
+    {
+      "id": "SO-03",
+      "due_s": 3720,
+      "quantity": 5
+    },
+    {
+      "id": "SO-04",
+      "due_s": 4320,
+      "quantity": 4
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "V01",
+      "order": "SO-01",
+      "model": "A",
+      "body": "GA",
+      "color": "white",
+      "options": [
+        "sunroof"
+      ],
+      "initial": "painted"
+    },
+    {
+      "id": "V02",
+      "order": "SO-01",
+      "model": "B",
+      "body": "GB",
+      "color": "blue",
+      "options": [
+        "battery"
+      ],
+      "initial": "white"
+    },
+    {
+      "id": "V03",
+      "order": "SO-01",
+      "model": "C",
+      "body": "GC",
+      "color": "black",
+      "options": [
+        "battery"
+      ],
+      "initial": "painted"
+    },
+    {
+      "id": "V04",
+      "order": "SO-01",
+      "model": "A",
+      "body": "GA",
+      "color": "white",
+      "options": [],
+      "initial": "white"
+    },
+    {
+      "id": "V05",
+      "order": "SO-02",
+      "model": "B",
+      "body": "GB",
+      "color": "black",
+      "options": [
+        "sunroof"
+      ],
+      "initial": "raw"
+    },
+    {
+      "id": "V06",
+      "order": "SO-02",
+      "model": "C",
+      "body": "GC",
+      "color": "blue",
+      "options": [],
+      "initial": "raw"
+    },
+    {
+      "id": "V07",
+      "order": "SO-02",
+      "model": "A",
+      "body": "GA",
+      "color": "black",
+      "options": [
+        "battery"
+      ],
+      "initial": "raw"
+    },
+    {
+      "id": "V08",
+      "order": "SO-02",
+      "model": "B",
+      "body": "GB",
+      "color": "white",
+      "options": [],
+      "initial": "raw"
+    },
+    {
+      "id": "V09",
+      "order": "SO-02",
+      "model": "C",
+      "body": "GC",
+      "color": "blue",
+      "options": [
+        "sunroof"
+      ],
+      "initial": "raw"
+    },
+    {
+      "id": "V10",
+      "order": "SO-03",
+      "model": "A",
+      "body": "GA",
+      "color": "blue",
+      "options": [],
+      "initial": "raw"
+    },
+    {
+      "id": "V11",
+      "order": "SO-03",
+      "model": "B",
+      "body": "GB",
+      "color": "black",
+      "options": [
+        "battery"
+      ],
+      "initial": "raw"
+    },
+    {
+      "id": "V12",
+      "order": "SO-03",
+      "model": "C",
+      "body": "GC",
+      "color": "white",
+      "options": [],
+      "initial": "raw"
+    },
+    {
+      "id": "V13",
+      "order": "SO-03",
+      "model": "A",
+      "body": "GA",
+      "color": "black",
+      "options": [
+        "sunroof"
+      ],
+      "initial": "raw"
+    },
+    {
+      "id": "V14",
+      "order": "SO-03",
+      "model": "B",
+      "body": "GB",
+      "color": "blue",
+      "options": [],
+      "initial": "raw"
+    },
+    {
+      "id": "V15",
+      "order": "SO-04",
+      "model": "C",
+      "body": "GC",
+      "color": "white",
+      "options": [
+        "battery"
+      ],
+      "initial": "raw"
+    },
+    {
+      "id": "V16",
+      "order": "SO-04",
+      "model": "A",
+      "body": "GA",
+      "color": "white",
+      "options": [],
+      "initial": "raw"
+    },
+    {
+      "id": "V17",
+      "order": "SO-04",
+      "model": "B",
+      "body": "GB",
+      "color": "blue",
+      "options": [
+        "sunroof"
+      ],
+      "initial": "raw"
+    },
+    {
+      "id": "V18",
+      "order": "SO-04",
+      "model": "C",
+      "body": "GC",
+      "color": "black",
+      "options": [],
+      "initial": "raw"
+    }
+  ],
+  "lines": {
+    "W1": {
+      "stage": "W",
+      "cycle_s": 120,
+      "capacity": 9,
+      "bodies": [
+        "GA",
+        "GB"
+      ],
+      "max_run": 3,
+      "initial_setup": "GA"
+    },
+    "W2": {
+      "stage": "W",
+      "cycle_s": 150,
+      "capacity": 9,
+      "bodies": [
+        "GB",
+        "GC"
+      ],
+      "max_run": 3,
+      "initial_setup": "GC"
+    },
+    "P": {
+      "stage": "P",
+      "cycle_s": 135,
+      "capacity": 18,
+      "initial_setup": "white"
+    },
+    "A": {
+      "stage": "A",
+      "cycle_s": 150,
+      "capacity": 18,
+      "initial_setup": "A"
+    }
+  },
+  "setup": {
+    "W": {
+      "GA": {
+        "GA": {
+          "seconds": 0,
+          "cost": 0
+        },
+        "GB": {
+          "seconds": 70,
+          "cost": 5
+        },
+        "GC": {
+          "seconds": 110,
+          "cost": 8
+        }
+      },
+      "GB": {
+        "GA": {
+          "seconds": 85,
+          "cost": 6
+        },
+        "GB": {
+          "seconds": 0,
+          "cost": 0
+        },
+        "GC": {
+          "seconds": 75,
+          "cost": 5
+        }
+      },
+      "GC": {
+        "GA": {
+          "seconds": 100,
+          "cost": 8
+        },
+        "GB": {
+          "seconds": 65,
+          "cost": 4
+        },
+        "GC": {
+          "seconds": 0,
+          "cost": 0
+        }
+      }
+    },
+    "P": {
+      "white": {
+        "white": {
+          "seconds": 0,
+          "cost": 0
+        },
+        "blue": {
+          "seconds": 60,
+          "cost": 12
+        },
+        "black": {
+          "seconds": 70,
+          "cost": 15
+        }
+      },
+      "blue": {
+        "white": {
+          "seconds": 90,
+          "cost": 20
+        },
+        "blue": {
+          "seconds": 0,
+          "cost": 0
+        },
+        "black": {
+          "seconds": 55,
+          "cost": 13
+        }
+      },
+      "black": {
+        "white": {
+          "seconds": 120,
+          "cost": 26
+        },
+        "blue": {
+          "seconds": 75,
+          "cost": 16
+        },
+        "black": {
+          "seconds": 0,
+          "cost": 0
+        }
+      }
+    },
+    "A": {
+      "A": {
+        "A": {
+          "seconds": 0,
+          "cost": 0
+        },
+        "B": {
+          "seconds": 45,
+          "cost": 3
+        },
+        "C": {
+          "seconds": 80,
+          "cost": 6
+        }
+      },
+      "B": {
+        "A": {
+          "seconds": 60,
+          "cost": 4
+        },
+        "B": {
+          "seconds": 0,
+          "cost": 0
+        },
+        "C": {
+          "seconds": 50,
+          "cost": 3
+        }
+      },
+      "C": {
+        "A": {
+          "seconds": 70,
+          "cost": 5
+        },
+        "B": {
+          "seconds": 60,
+          "cost": 4
+        },
+        "C": {
+          "seconds": 0,
+          "cost": 0
+        }
+      }
+    }
+  },
+  "transport_s": {
+    "WP": 90,
+    "PA": 75
+  },
+  "buffers": {
+    "WP": {
+      "capacity": 4
+    },
+    "PA": {
+      "capacity": 5
+    }
+  },
+  "paint_run": {
+    "minimum": 2,
+    "maximum": 4
+  },
+  "assembly_windows": [
+    {
+      "option": "sunroof",
+      "window": 5,
+      "limit": 2
+    },
+    {
+      "option": "battery",
+      "window": 5,
+      "limit": 2
+    }
+  ],
+  "materials": {
+    "requirements": [
+      {
+        "option": "battery",
+        "item": "PACK-STD",
+        "quantity": 1,
+        "stage": "A",
+        "consume_at": "start"
+      }
+    ],
+    "supplies": [
+      {
+        "id": "MAT-OPEN-01",
+        "item": "PACK-STD",
+        "quantity": 2,
+        "available_at": "08:00:00",
+        "available_s": 0,
+        "source_doc": "OPEN-SHIFT-01"
+      },
+      {
+        "id": "MAT-ASN-01",
+        "item": "PACK-STD",
+        "quantity": 3,
+        "available_at": "08:10:00",
+        "available_s": 600,
+        "source_doc": "ASN-PACK-01"
+      }
+    ]
+  },
+  "paint_intake": {
+    "window_s": 600,
+    "limit": 5
+  },
+  "assumptions": [
+    "白车身与喷涂车身通过模拟车辆 ID 精确匹配，任一缓冲区内可按匹配结果重排。",
+    "各产线统一单资源；生产与换型占用同一条线。",
+    "开班在制品已在目标缓冲区，并已完成对应上游工序。",
+    "订单交期为硬约束；市场订单和现场设施均为合成。",
+    "换型代价以合成点数表示，时间单独计入产线占用。"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "plant_namespace": "plant.default.battery",
+  "company": "IUOS Native Lab",
+  "product": "B5-MODULE-PACK",
+  "warehouses": {"raw": "B5-raw", "wip": "B5-wip", "fg": "B5-fg", "quarantine": "B5-quarantine"},
+  "inventory": {"source_warehouses": ["B5-raw - IUOS"], "wip_warehouse": "B5-wip - IUOS"},
+  "materials": [
+    {"item": "B5-CELL-KIT", "operation": "B5-CELL-SORT", "quantity": 1},
+    {"item": "B5-EPOXY-RESIN", "operation": "B5-POTTING", "quantity": 1}
+  ],
+  "opening_stock": [
+    {"item": "B5-CELL-KIT", "warehouse": "raw", "quantity": 3},
+    {"item": "B5-EPOXY-RESIN", "warehouse": "raw", "quantity": 2},
+    {"item": "B5-EPOXY-RESIN", "warehouse": "quarantine", "quantity": 10}
+  ],
+  "purchase": {"item": "B5-EPOXY-RESIN", "warehouse": "raw", "quantity": 2, "arrival_day": 1},
+  "orders": [
+    {"external_id": "B5-WO-1", "due_s": 3600},
+    {"external_id": "B5-WO-2", "due_s": 7200}
+  ],
+  "external_order": {"external_id": "B5-WO-EXT", "due_s": 10800},
+  "operations": [
+    {"id": "B5-CELL-SORT", "sequence_id": 10, "role": "B5-SORT", "skill": "ir_grading", "duration_s": 60},
+    {"id": "B5-BMS-PREP", "sequence_id": 10, "role": "B5-BMS", "skill": "firmware_flash", "duration_s": 45},
+    {"id": "B5-POTTING", "sequence_id": 20, "role": "B5-POT", "skill": "vacuum_dispense", "duration_s": 75,
+     "parameters": {"dispense_bar": 4.5}},
+    {"id": "B5-HV-EOL", "sequence_id": 30, "role": "B5-EOL", "skill": "hipot_test", "duration_s": 60,
+     "parameters": {"min_lag_s": 900, "cure_temp_c": 65.0}}
+  ],
+  "resources": [
+    {"resource_id": "B5-SORT1", "role": "B5-SORT", "skill": "ir_grading", "power_kw": 1},
+    {"resource_id": "B5-BMS1", "role": "B5-BMS", "skill": "firmware_flash", "power_kw": 1},
+    {"resource_id": "B5-POT1", "role": "B5-POT", "skill": "vacuum_dispense", "power_kw": 2},
+    {"resource_id": "B5-POT2", "role": "B5-POT", "skill": "vacuum_dispense", "power_kw": 30},
+    {"resource_id": "B5-EOL1", "role": "B5-EOL", "skill": "hipot_test", "power_kw": 2}
+  ],
+  "outage": {"resource": "B5-POT2", "start_s": 173100, "end_s": 174000},
+  "telemetry_tags": ["state", "spindle_temp_c", "alarm_code", "power_kw"],
+  "control": {"start_addr": 0, "unit_id": 1, "fuxa_endpoint": "openplc:502"}
+}

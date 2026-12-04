@@ -1,0 +1,117 @@
+{
+  "register": {
+    "plant_namespace": "plant.example.automotive",
+    "adapter_name": "汽车试验线",
+    "callback_base_url": "http://127.0.0.1:8910",
+    "planning_model": "flow_sequence",
+    "plant_timezone": "Asia/Shanghai",
+    "shift_start": "2026-12-03T08:00:00+08:00",
+    "capabilities": [
+      "telemetry",
+      "station-events",
+      "schedule"
+    ],
+    "protocol_version": "1.0",
+    "schema_version": "1.0",
+    "environment_mode": "validation",
+    "declared_capabilities": {
+      "erp_order": {
+        "read": true,
+        "write": false,
+        "version_conflict": false,
+        "compensate": false
+      },
+      "capp_process": {
+        "read": true,
+        "write": false,
+        "version_conflict": false,
+        "compensate": false
+      },
+      "wms_inventory": {
+        "read": true,
+        "write": false,
+        "version_conflict": false,
+        "compensate": false
+      },
+      "aps_schedule": {
+        "read": true,
+        "write": true,
+        "version_conflict": true,
+        "compensate": true
+      },
+      "mes_execution": {
+        "read": true,
+        "write": false,
+        "version_conflict": false,
+        "compensate": false
+      },
+      "scada_telemetry": {
+        "read": true,
+        "write": false,
+        "version_conflict": false,
+        "compensate": false
+      },
+      "plc_control": {
+        "read": false,
+        "write": false,
+        "version_conflict": false,
+        "compensate": false
+      }
+    }
+  },
+  "telemetry": {
+    "plant_namespace": "plant.example.automotive",
+    "samples": [
+      {
+        "resource_id": "P1",
+        "observed_at": "2026-12-03T08:00:00+08:00",
+        "state": "running",
+        "cycle_elapsed_s": 0,
+        "metrics": {
+          "power_kw": 2.25
+        },
+        "alarm_code": 0,
+        "source": "automotive_emitter",
+        "evidence_kind": "confirmed"
+      }
+    ],
+    "protocol_version": "1.0",
+    "schema_version": "1.0",
+    "source_id": "example",
+    "stream_id": "telemetry",
+    "sequence_no": 1,
+    "occurred_at": "2026-12-03T08:00:00+08:00",
+    "event_id": "SCADA-01"
+  },
+  "station_event": {
+    "plant_namespace": "plant.example.automotive",
+    "event_id": "MES-013",
+    "occurred_at": "2026-12-03T08:00:00+08:00",
+    "kind": "buffer_enter",
+    "order_id": "ORDER-A",
+    "operation_id": "weld",
+    "unit_id": "VIN-01",
+    "buffer_id": "WBS",
+    "completed_quantity": 1,
+    "protocol_version": "1.0",
+    "schema_version": "1.0",
+    "source_id": "example",
+    "stream_id": "mes",
+    "sequence_no": 1
+  },
+  "domain_event": {
+    "plant_namespace": "plant.example.automotive",
+    "event_id": "ASN-received-01",
+    "occurred_at": "2026-12-03T08:00:00+08:00",
+    "domain": "inventory",
+    "entity_ids": [
+      "JIS-01"
+    ],
+    "summary": "线边收料完成 1 件",
+    "protocol_version": "1.0",
+    "schema_version": "1.0",
+    "source_id": "example",
+    "stream_id": "wms",
+    "sequence_no": 1
+  }
+}

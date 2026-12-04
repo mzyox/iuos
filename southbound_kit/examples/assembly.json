@@ -1,0 +1,343 @@
+{
+  "plant": {
+    "plant_namespace": "plant.example.assembly",
+    "plant_timezone": "Asia/Shanghai",
+    "shift_start": "2026-12-03T08:00:00+08:00",
+    "horizon_s": 7200,
+    "planning_model": "discrete_job_shop",
+    "capacity_semantics": "concurrent_v2"
+  },
+  "resources": [
+    {
+      "resource_id": "B1",
+      "dimension": "equipment",
+      "role": "potting",
+      "capabilities": [
+        "potting"
+      ],
+      "capacity": 1,
+      "state": "idle",
+      "layout": {
+        "zone": "potting",
+        "stage_order": 0,
+        "lane_index": 0,
+        "upstream_ids": [],
+        "downstream_ids": [
+          "soak_rack"
+        ]
+      }
+    },
+    {
+      "resource_id": "C1",
+      "dimension": "equipment",
+      "role": "chassis",
+      "capabilities": [
+        "chassis"
+      ],
+      "capacity": 1,
+      "state": "idle",
+      "layout": {
+        "zone": "chassis",
+        "stage_order": 0,
+        "lane_index": 1,
+        "upstream_ids": [],
+        "downstream_ids": [
+          "J1"
+        ]
+      }
+    },
+    {
+      "resource_id": "J1",
+      "dimension": "equipment",
+      "role": "join",
+      "capabilities": [
+        "join"
+      ],
+      "capacity": 1,
+      "state": "idle",
+      "layout": {
+        "zone": "join",
+        "stage_order": 2,
+        "lane_index": 0,
+        "upstream_ids": [
+          "soak_rack",
+          "C1"
+        ],
+        "downstream_ids": []
+      }
+    }
+  ],
+  "buffers": [
+    {
+      "buffer_id": "soak_rack",
+      "upstream_ids": [
+        "B1"
+      ],
+      "downstream_ids": [
+        "J1"
+      ],
+      "capacity": 2,
+      "min_lag_s": 900,
+      "occupants": [],
+      "initial_occupancy": 0,
+      "kind": "soak_rack",
+      "lanes": [
+        {
+          "lane_id": "L1",
+          "capacity": 2,
+          "units": []
+        }
+      ],
+      "resequence_policy": {
+        "allow_resequence": false,
+        "max_swap_window": 0
+      }
+    }
+  ],
+  "orders": [
+    {
+      "order_id": "ORDER-B",
+      "due_s": 4800,
+      "due_at": "2026-12-03T09:20:00+08:00",
+      "quantity": 1,
+      "tardiness_weight": 2
+    }
+  ],
+  "units": [
+    {
+      "unit_id": "PACK-01",
+      "order_id": "ORDER-B",
+      "route": [
+        "potting",
+        "chassis",
+        "join"
+      ],
+      "attributes": {
+        "variant": "standard"
+      },
+      "options": [],
+      "initial_state": "released",
+      "unit_kind": "primary",
+      "status": "normal",
+      "parent_unit_id": null,
+      "current_position": null,
+      "position_revision": 0
+    },
+    {
+      "unit_id": "potting-01",
+      "order_id": "ORDER-B",
+      "route": [
+        "potting"
+      ],
+      "attributes": {
+        "item_id": "potting"
+      },
+      "options": [],
+      "initial_state": "released",
+      "unit_kind": "subassembly",
+      "status": "normal",
+      "parent_unit_id": "PACK-01",
+      "current_position": null,
+      "position_revision": 0
+    },
+    {
+      "unit_id": "chassis-01",
+      "order_id": "ORDER-B",
+      "route": [
+        "chassis"
+      ],
+      "attributes": {
+        "item_id": "chassis"
+      },
+      "options": [],
+      "initial_state": "released",
+      "unit_kind": "subassembly",
+      "status": "normal",
+      "parent_unit_id": "PACK-01",
+      "current_position": null,
+      "position_revision": 0
+    }
+  ],
+  "processes": {
+    "operations": [
+      {
+        "operation_id": "potting",
+        "predecessor_ids": [],
+        "duration_s": 75,
+        "min_lag_s": 0,
+        "required_roles": [
+          "potting"
+        ],
+        "required_capabilities": [
+          "potting"
+        ],
+        "parameters": {}
+      },
+      {
+        "operation_id": "chassis",
+        "predecessor_ids": [],
+        "duration_s": 100,
+        "min_lag_s": 0,
+        "required_roles": [
+          "chassis"
+        ],
+        "required_capabilities": [
+          "chassis"
+        ],
+        "parameters": {}
+      },
+      {
+        "operation_id": "join",
+        "predecessor_ids": [
+          "potting",
+          "chassis"
+        ],
+        "duration_s": 60,
+        "min_lag_s": 900,
+        "required_roles": [
+          "join"
+        ],
+        "required_capabilities": [
+          "join"
+        ],
+        "parameters": {}
+      }
+    ],
+    "sequence_setup": {},
+    "run_length_bounds": {},
+    "sliding_window_caps": []
+  },
+  "materials": {
+    "requirements": [
+      {
+        "order_id": "ORDER-B",
+        "operation_id": "potting",
+        "quantity": 1,
+        "item_id": "RESIN",
+        "demand_id": "d-0",
+        "allowed_warehouse_ids": [
+          "line-side"
+        ],
+        "stock_uom": "ea",
+        "gross_quantity": 1,
+        "satisfied_quantity": 0
+      }
+    ],
+    "supplies": [
+      {
+        "available_s": 0,
+        "item_id": "RESIN",
+        "warehouse_id": "line-side",
+        "supply_id": "opening-resin",
+        "stock_uom": "ea",
+        "on_hand": 1,
+        "incoming_quantity": 0,
+        "warehouse_kind": "source",
+        "reserved": 0,
+        "blocked": 0,
+        "issued_unconsumed": 0,
+        "available": 1,
+        "available_at": "2026-12-03T08:00:00+08:00",
+        "source_doc": "opening-balance"
+      }
+    ]
+  },
+  "schedules": [],
+  "executions": [],
+  "telemetry": [
+    {
+      "resource_id": "B1",
+      "observed_at": "2026-12-03T08:00:00+08:00",
+      "state": "idle",
+      "cycle_elapsed_s": 0,
+      "metrics": {
+        "power_kw": 2.25
+      },
+      "alarm_code": 0,
+      "source": "automotive_emitter",
+      "evidence_kind": "confirmed"
+    },
+    {
+      "resource_id": "C1",
+      "observed_at": "2026-12-03T08:00:00+08:00",
+      "state": "idle",
+      "cycle_elapsed_s": 0,
+      "metrics": {},
+      "alarm_code": 0,
+      "source": "automotive_emitter",
+      "evidence_kind": "confirmed"
+    },
+    {
+      "resource_id": "J1",
+      "observed_at": "2026-12-03T08:00:00+08:00",
+      "state": "idle",
+      "cycle_elapsed_s": 0,
+      "metrics": {},
+      "alarm_code": 0,
+      "source": "automotive_emitter",
+      "evidence_kind": "confirmed"
+    }
+  ],
+  "control": [],
+  "revisions": {
+    "schedule:ORDER-B": "s0",
+    "execution:ORDER-B": "e0",
+    "inventory:stock": "i0"
+  },
+  "conformance": {
+    "schedule": {
+      "allocation_id": "acceptance-draft",
+      "order_id": "ORDER-B",
+      "operation_id": "potting",
+      "resource_ids": [
+        "B1"
+      ],
+      "starts_at": "2026-12-03T08:00:00+08:00",
+      "ends_at": "2026-12-03T08:02:00+08:00",
+      "quantity": 1,
+      "unit_id": "PACK-01"
+    }
+  },
+  "protocol_version": "1.0",
+  "schema_version": "1.0",
+  "snapshot_id": "example-assembly",
+  "plant_namespace": "plant.example.assembly",
+  "captured_at": "2026-12-03T08:00:00+08:00",
+  "as_of": "2026-12-03T08:00:00+08:00",
+  "consistency": "revision_checked",
+  "event_watermarks": {
+    "telemetry": 1,
+    "mes": 1,
+    "wms": 1
+  },
+  "assemblies": [
+    {
+      "parent_unit_id": "PACK-01",
+      "operation_id": "join",
+      "slots": [
+        {
+          "slot_id": "potting",
+          "quantity": 1,
+          "compatible_types": [
+            "potting"
+          ],
+          "bound_unit_ids": [
+            "potting-01"
+          ]
+        },
+        {
+          "slot_id": "chassis",
+          "quantity": 1,
+          "compatible_types": [
+            "chassis"
+          ],
+          "bound_unit_ids": [
+            "chassis-01"
+          ]
+        }
+      ],
+      "kitting_ready": true
+    }
+  ],
+  "pending_transactions": []
+}

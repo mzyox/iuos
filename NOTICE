@@ -1,0 +1,8 @@
+IUOS
+Copyright 2026 mzyox
+
+The project's own source is licensed under Apache License 2.0 except for
+deploy/frappe_app/, which retains the MIT License in that directory.
+Third-party software retains its own terms. See THIRD_PARTY_NOTICES.md.
+Redistributors combining the Frappe app with ERPNext must also comply with
+the applicable GPL terms of the combined distribution.

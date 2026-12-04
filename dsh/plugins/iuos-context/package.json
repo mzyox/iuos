@@ -1,0 +1,6 @@
+{
+  "name": "@iuos/iuos-context",
+  "private": true,
+  "type": "module",
+  "exports": "./index.mjs"
+}

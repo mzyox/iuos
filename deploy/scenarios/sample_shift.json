@@ -1,0 +1,56 @@
+﻿{
+  "plant_namespace": "plant.default.line1",
+  "shift_start": "08:00",
+  "timezone": "UTC",
+  "resources": [
+    {
+      "resource_id": "mill-east",
+      "role": "milling",
+      "capabilities": ["3-axis"],
+      "power_kw": 6.2,
+      "cycle_time_min": 12,
+      "calendar": "day-shift"
+    },
+    {
+      "resource_id": "mill-west",
+      "role": "milling",
+      "capabilities": ["3-axis"],
+      "power_kw": 5.5,
+      "cycle_time_min": 15,
+      "calendar": "day-shift"
+    }
+  ],
+  "calendars": [
+    {"name": "day-shift", "start": "08:00", "end": "16:00"}
+  ],
+  "processes": [
+    {
+      "process_id": "BOM-PUMP-BRACKET-001",
+      "item_id": "PUMP-BRACKET",
+      "operations": [
+        {"operation_id": "Mill Bracket", "duration_min": 18, "role": "milling", "skill": "3-axis"}
+      ]
+    },
+    {
+      "process_id": "BOM-VALVE-PLATE-001",
+      "item_id": "VALVE-PLATE",
+      "operations": [
+        {"operation_id": "Mill Plate", "duration_min": 24, "role": "milling", "skill": "3-axis"},
+        {
+          "operation_id": "Finish Plate",
+          "duration_min": 12,
+          "role": "milling",
+          "skill": "3-axis",
+          "predecessor_ids": ["Mill Plate"]
+        }
+      ]
+    }
+  ],
+  "orders": [
+    {"external_id": "SHIFT-301", "process_id": "BOM-PUMP-BRACKET-001", "quantity": 8, "due_minute": 150},
+    {"external_id": "SHIFT-302", "process_id": "BOM-VALVE-PLATE-001", "quantity": 5, "due_minute": 240},
+    {"external_id": "SHIFT-303", "process_id": "BOM-PUMP-BRACKET-001", "quantity": 10, "due_minute": 360}
+  ],
+  "telemetry_tags": ["state", "spindle_temp_c", "alarm_code", "power_kw"],
+  "control": {"resource_id": "mill-east", "unit_id": 1, "start_addr": 0, "register_count": 8}
+}

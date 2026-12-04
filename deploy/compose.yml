@@ -1,0 +1,176 @@
+name: iuos-native
+
+x-erpnext: &erpnext-common
+  image: frappe/erpnext:v16.61.0
+  restart: unless-stopped
+  environment:
+    PYTHONPATH: /home/frappe/frappe-bench/apps/iuos_mes
+  volumes:
+    - ./frappe_app:/home/frappe/frappe-bench/apps/iuos_mes:ro
+    - erpnext-sites:/home/frappe/frappe-bench/sites
+
+services:
+  erpnext:
+    <<: *erpnext-common
+    command: [nginx-entrypoint.sh]
+    ports:
+      - "127.0.0.1:18080:8080"
+    environment:
+      BACKEND: erpnext-backend:8000
+      SOCKETIO: erpnext-websocket:9000
+      FRAPPE_SITE_NAME_HEADER: frontend
+      UPSTREAM_REAL_IP_ADDRESS: 127.0.0.1
+      UPSTREAM_REAL_IP_HEADER: X-Forwarded-For
+      UPSTREAM_REAL_IP_RECURSIVE: "off"
+      PROXY_READ_TIMEOUT: "120"
+      CLIENT_MAX_BODY_SIZE: 50m
+    depends_on:
+      - erpnext-backend
+      - erpnext-websocket
+
+  erpnext-backend:
+    <<: *erpnext-common
+    depends_on:
+      erpnext-init:
+        condition: service_completed_successfully
+
+  erpnext-websocket:
+    <<: *erpnext-common
+    command: [node, /home/frappe/frappe-bench/apps/frappe/socketio.js]
+    depends_on:
+      erpnext-init:
+        condition: service_completed_successfully
+
+  erpnext-worker:
+    <<: *erpnext-common
+    command: [bench, worker, --queue, "long,default,short"]
+    depends_on:
+      erpnext-init:
+        condition: service_completed_successfully
+
+  erpnext-scheduler:
+    <<: *erpnext-common
+    command: [bench, schedule]
+    depends_on:
+      erpnext-init:
+        condition: service_completed_successfully
+
+  erpnext-init:
+    <<: *erpnext-common
+    restart: "no"
+    entrypoint: [bash, -euc]
+    command:
+      - |
+        ls -1 apps > sites/apps.txt
+        bench set-config -g db_host erpnext-db
+        bench set-config -gp db_port 3306
+        bench set-config -g redis_cache redis://erpnext-cache:6379
+        bench set-config -g redis_queue redis://erpnext-queue:6379
+        bench set-config -g redis_socketio redis://erpnext-queue:6379
+        bench set-config -gp socketio_port 9000
+        if [[ ! -f sites/frontend/site_config.json ]]; then
+          bench new-site frontend --mariadb-user-host-login-scope='%' \
+            --db-root-password "$$MARIADB_ROOT_PASSWORD" --admin-password "$$SITE_ADMIN_PASSWORD" \
+            --install-app erpnext --set-default
+        fi
+        bench --site frontend install-app iuos_mes
+        bench --site frontend execute iuos_mes.report_locks.install
+    environment:
+      PYTHONPATH: /home/frappe/frappe-bench/apps/iuos_mes
+      MARIADB_ROOT_PASSWORD: ${IUOS_ERPNEXT_DB_ROOT_PASSWORD:?Set IUOS_ERPNEXT_DB_ROOT_PASSWORD}
+      SITE_ADMIN_PASSWORD: ${IUOS_ERPNEXT_ADMIN_PASSWORD:?Set IUOS_ERPNEXT_ADMIN_PASSWORD}
+    depends_on:
+      erpnext-db:
+        condition: service_healthy
+      erpnext-cache:
+        condition: service_healthy
+      erpnext-queue:
+        condition: service_healthy
+
+  erpnext-db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci, --skip-character-set-client-handshake, --innodb-snapshot-isolation=OFF]
+    environment:
+      MARIADB_ROOT_PASSWORD: ${IUOS_ERPNEXT_DB_ROOT_PASSWORD:?Set IUOS_ERPNEXT_DB_ROOT_PASSWORD}
+    volumes:
+      - erpnext-db:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  erpnext-cache: &redis
+    image: redis:6.2-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  erpnext-queue:
+    <<: *redis
+    volumes:
+      - erpnext-queue:/data
+
+  frepple:
+    image: ghcr.io/frepple/frepple-community:9.19.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8085:80"
+    environment:
+      POSTGRES_HOST: frepple-db
+      POSTGRES_DBNAME: frepple
+      POSTGRES_USER: frepple
+      POSTGRES_PASSWORD: ${IUOS_FREPPLE_DB_PASSWORD:?Set IUOS_FREPPLE_DB_PASSWORD}
+      FREPPLE_TIME_ZONE: UTC
+    depends_on:
+      frepple-db:
+        condition: service_healthy
+
+  frepple-db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: frepple
+      POSTGRES_USER: frepple
+      POSTGRES_PASSWORD: ${IUOS_FREPPLE_DB_PASSWORD:?Set IUOS_FREPPLE_DB_PASSWORD}
+    volumes:
+      - frepple-db:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -U, frepple, -d, frepple]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  fuxa:
+    image: frangoteam/fuxa:${IUOS_FUXA_TAG:-1.3.6}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1881:1881"
+    volumes:
+      - fuxa-project:/usr/src/app/FUXA/server/_appdata
+      - fuxa-db:/usr/src/app/FUXA/server/_db
+      - fuxa-images:/usr/src/app/FUXA/server/_images
+
+  openplc:
+    image: ghcr.io/autonomy-logic/openplc-runtime:v4.4.0
+    restart: unless-stopped
+    cap_add: [SYS_NICE, SYS_RESOURCE]
+    ports:
+      - "127.0.0.1:8443:8443"
+      - "127.0.0.1:1502:502"
+    volumes:
+      - openplc-runtime:/var/run/runtime
+
+volumes:
+  erpnext-sites:
+  erpnext-db:
+  erpnext-queue:
+  frepple-db:
+  fuxa-project:
+  fuxa-db:
+  fuxa-images:
+  openplc-runtime:

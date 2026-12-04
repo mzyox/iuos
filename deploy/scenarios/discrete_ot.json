@@ -1,0 +1,11 @@
+{
+  "plant_namespace": "plant.default.discrete",
+  "resources": [
+    {"resource_id": "D3-M1", "role": "D3-R1"},
+    {"resource_id": "D3-M1b", "role": "D3-R1"},
+    {"resource_id": "D3-M2", "role": "D3-R2"}
+  ],
+  "telemetry_tags": ["state", "spindle_temp_c", "alarm_code", "power_kw"],
+  "control": {"start_addr": 0, "unit_id": 1, "fuxa_endpoint": "openplc:502"},
+  "inventory": {"source_warehouses": ["D3-raw - IUOS"], "wip_warehouse": "D3-wip - IUOS"}
+}
